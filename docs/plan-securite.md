@@ -13,7 +13,7 @@ fermées au changement de mot de passe, clé Firebase restreinte.
 
 | # | Qui | Quoi | Pourquoi |
 |---|---|---|---|
-| 1 | Toi | Vérifier que l'acompte est à **0 %** (`select acompte_pourcent from parametres;`) tant que SumUp n'est pas activé | Sinon chaque course acceptée expire au bout de 60 min, sans paiement possible |
+| 1 | ✅ Toi | ~~Acompte à 0 % tant que SumUp n'est pas activé~~ — SumUp fonctionne depuis le 04/12 (test d'acompte de 1 € payé) | Sinon chaque course acceptée expirait au bout de 60 min, sans paiement possible |
 | 2 | Toi | Supabase › Auth › Email : **Confirm email**, **Secure email change**, **Secure password change** activés ; mot de passe **8** caractères, lettres et chiffres ; code **8** chiffres valable **900 s** | Empêche de prendre l'email de quelqu'un ; code impossible à deviner |
 | 3 | Toi | Supabase › Auth › Rate Limits : comptes invités **10/h par IP**, emails d'Auth **~20/h** | Freine la création d'invités en masse, porte d'entrée de tous les abus |
 
