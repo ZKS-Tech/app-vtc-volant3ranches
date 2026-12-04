@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,14 +8,17 @@ import { Couleurs, f, radius, space } from '../src/theme';
 import { useTheme } from '../src/useTheme';
 import { Bouton, Champ, Compteur, Itineraire, Note, Segment, Titre } from '../src/ui';
 import { t } from '../src/i18n';
+import { ChoixHeure } from '../src/ChoixHeure';
 
 // Deux mois de dates : une absence de Fabrice ne doit pas empêcher de réserver après son retour.
 const jours = Array.from({ length: 60 }, (_, i) => dansJours(i));
 
-const decaler = (heure: string, minutes: number) => {
+// Heure déjà passée (course aujourd'hui) : on ne peut pas réserver dans le passé.
+const estPassee = (jour: Date, heure: string) => {
+  const d = new Date(jour);
   const [h, m] = heure.split(':').map(Number);
-  const x = (((h * 60 + m + minutes) % 1440) + 1440) % 1440;
-  return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
+  d.setHours(h, m, 0, 0);
+  return d.getTime() < Date.now();
 };
 
 export default function Trajet() {
@@ -32,6 +34,7 @@ export default function Trajet() {
   const majo = majoration(b.jour, b.heure);
   const maxPassagers = Math.max(...offres.map((o) => o.passagersMax));
   const absence = indisponibiliteLe(b.jour);
+  const passee = estPassee(b.jour, b.heure);
 
   return (
     <View style={{ flex: 1, backgroundColor: c.sol }}>
@@ -66,15 +69,12 @@ export default function Trajet() {
         ) : null}
 
         <Titre>{t('Heure de prise en charge')}</Titre>
-        <View style={s.heure}>
-          <Pressable onPress={() => maj({ heure: decaler(b.heure, -15) })} style={s.heureBtn} accessibilityLabel={t('15 minutes plus tôt')}>
-            <Ionicons name="remove" size={26} color={c.accent} />
-          </Pressable>
-          <Text style={s.heureTexte} accessibilityLiveRegion="polite">{heureAffichee(b.heure)}</Text>
-          <Pressable onPress={() => maj({ heure: decaler(b.heure, 15) })} style={s.heureBtn} accessibilityLabel={t('15 minutes plus tard')}>
-            <Ionicons name="add" size={26} color={c.accent} />
-          </Pressable>
-        </View>
+        <ChoixHeure heure={b.heure} onChange={(heure) => maj({ heure })} jour={b.jour} />
+        {passee ? (
+          <View style={{ marginTop: space.m }}>
+            <Note ton="erreur" icone="time-outline">{t('Cette heure est déjà passée : choisissez une heure plus tard.')}</Note>
+          </View>
+        ) : null}
         {majo.length ? (
           <View style={{ marginTop: space.m }}>
             <Note ton="alerte">{t('Tarif majoré : {raisons}.', { raisons: majo.join(' + ') })}</Note>
@@ -118,7 +118,7 @@ export default function Trajet() {
         ) : null}
       </ScrollView>
       <View style={[s.pied, { paddingBottom: insets.bottom + space.m }]}>
-        <Bouton titre={absence ? t('Fabrice est absent ce jour-là') : t('Voir les prix')} icone={absence ? undefined : 'arrow-forward'} desactive={!!absence} onPress={() => router.push('/offre')} />
+        <Bouton titre={absence ? t('Fabrice est absent ce jour-là') : t('Voir les prix')} icone={absence ? undefined : 'arrow-forward'} desactive={!!absence || passee} onPress={() => router.push('/offre')} />
       </View>
     </View>
   );
@@ -134,12 +134,6 @@ const creerStyles = (c: Couleurs) => StyleSheet.create({
   jourFerme: { backgroundColor: c.sol, borderStyle: 'dashed' },
   jourNumFerme: { color: c.pierre, textDecorationLine: 'line-through' },
   jourNum: { fontFamily: f.display, fontSize: 26, color: c.encre, marginVertical: 2 },
-  heure: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: c.surface,
-    borderRadius: radius.l, padding: space.m,
-  },
-  heureBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: c.bain1, alignItems: 'center', justifyContent: 'center' },
-  heureTexte: { fontFamily: f.display, fontSize: 56, color: c.fort, letterSpacing: -0.5 },
   bloc: { backgroundColor: c.surface, borderRadius: radius.l, paddingHorizontal: space.l, paddingVertical: space.s },
   trait: { height: StyleSheet.hairlineWidth, backgroundColor: c.trait },
   pied: {

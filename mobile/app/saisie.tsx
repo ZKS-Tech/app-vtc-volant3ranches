@@ -11,13 +11,9 @@ import { Bouton, Champ, Compteur, Note, Segment, Titre } from '../src/ui';
 import { useItineraire } from '../src/geo';
 import { EcranAvecClavier } from '../src/Clavier';
 import { useTheme } from '../src/useTheme';
+import { ChoixHeure } from '../src/ChoixHeure';
 
 const jours = Array.from({ length: 30 }, (_, i) => dansJours(i));
-const decaler = (heure: string, minutes: number) => {
-  const [h, m] = heure.split(':').map(Number);
-  const t = (((h * 60 + m + minutes) % 1440) + 1440) % 1440;
-  return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-};
 const normaliser = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // Course saisie par Fabrice (réservation par téléphone, email…) : enregistrée directement confirmée.
@@ -124,10 +120,8 @@ export default function Saisie() {
             );
           })}
         </ScrollView>
-        <View style={[s.bloc, s.heure]}>
-          <Pressable onPress={() => majSaisie({ heure: decaler(sa.heure, -15) })} style={s.heureBtn} accessibilityLabel="15 minutes plus tôt"><Ionicons name="remove" size={24} color={c.accent} /></Pressable>
-          <Text style={s.heureTexte}>{sa.heure.replace(':', 'h')}</Text>
-          <Pressable onPress={() => majSaisie({ heure: decaler(sa.heure, 15) })} style={s.heureBtn} accessibilityLabel="15 minutes plus tard"><Ionicons name="add" size={24} color={c.accent} /></Pressable>
+        <View style={{ marginTop: space.m }}>
+          <ChoixHeure heure={sa.heure} onChange={(heure) => majSaisie({ heure })} pas={5} passeAutorise />
         </View>
         <View style={{ marginTop: space.m }}>
           <Segment options={[{ id: 'aller', titre: 'Aller simple' }, { id: 'ar', titre: 'Aller-retour' }]} valeur={sa.allerRetour ? 'ar' : 'aller'} onChange={(v) => majSaisie({ allerRetour: v === 'ar' })} />
@@ -203,9 +197,6 @@ const creerStyles = (c: Couleurs) => StyleSheet.create({
   jour: { width: 60, paddingVertical: space.s, borderRadius: radius.m, backgroundColor: c.surface, alignItems: 'center', borderWidth: 1, borderColor: c.trait },
   jourActif: { backgroundColor: c.action, borderColor: c.action },
   jourNum: { fontFamily: f.display, fontSize: 22, color: c.encre },
-  heure: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.m, paddingVertical: space.s },
-  heureBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.bain1, alignItems: 'center', justifyContent: 'center' },
-  heureTexte: { fontFamily: f.display, fontSize: 44, color: c.fort },
   prix: { fontFamily: f.display, fontSize: 26, color: c.fort },
   montant: { borderWidth: 1, borderColor: c.trait, borderRadius: radius.s, paddingHorizontal: space.m, minHeight: 44, width: 100, fontSize: 17, color: c.encre, textAlign: 'right', ...sansContourWeb },
   pied: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.l, paddingTop: space.m, backgroundColor: c.sol, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.trait },
