@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dateCourte, emailValide, euros, heureAffichee, lieu, offre, prix, telephoneValide, trajet } from '../src/data';
+import { contact, dateCourte, emailValide, euros, heureAffichee, lieu, offre, prix, telephoneValide, trajet } from '../src/data';
 import { useStore } from '../src/store';
 import { Couleurs, radius, space } from '../src/theme';
 import { EcranAvecClavier } from '../src/Clavier';
@@ -114,6 +114,9 @@ export default function Coordonnees() {
         <Pressable style={s.cgv} onPress={() => maj({ cgv: !b.cgv })} accessibilityRole="switch" accessibilityState={{ checked: b.cgv }}>
           <Text style={[type.body, { flex: 1 }]}>{t("J'accepte les conditions générales de vente")}</Text>
           <Switch value={b.cgv} onValueChange={(v) => maj({ cgv: v })} {...couleursSwitch(c)} />
+        </Pressable>
+        <Pressable onPress={() => Linking.openURL(`${contact.site}/conditions-generales-de-vente/`)} accessibilityRole="link" hitSlop={8} style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
+          <Text style={[type.small, { color: c.accent, textDecorationLine: 'underline' }]}>{t('Lire les conditions générales de vente')}</Text>
         </Pressable>
         {tente && !b.cgv ? <Text style={[type.small, { color: c.erreur }]}>{t('Acceptez les CGV pour envoyer la demande.')}</Text> : null}
 

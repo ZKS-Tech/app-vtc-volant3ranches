@@ -129,6 +129,7 @@ export const EN: Record<string, string> = {
   "Fabrice est absent {periode}. Choisissez un jour à partir du {retour}, ou appelez-le.": "Fabrice is away {periode}. Choose a day from {retour}, or call him.",
   "Heure de prise en charge": "Pick-up time",
   "Heure": "Hour",
+  "Lire les conditions générales de vente": "Read the terms and conditions (in French)",
   "Minutes": "Minutes",
   ", tarif de nuit": ", night rate",
   "tarif de nuit ({debut}h–{fin}h)": "night rate ({debut}:00–{fin}:00)",

@@ -33,7 +33,7 @@ Liste préparée avant l'étape des emails. Pour SumUp, la liste détaillée est
 - [ ] La mention ajoutée en bas des factures pour les **clients professionnels** (pénalités de
       retard, indemnité forfaitaire de 40 €), absente de ses modèles.
 - [ ] Les factures émises ne se modifient plus : une erreur se corrigera par un **avoir** (à faire).
-- [ ] **CGV du site** à mettre à jour : acompte de 10 % à régler pour confirmer, remboursé si
+- [x] **CGV du site** : nouvelle version rédigée (`docs/conditions-generales-de-vente.md`), à valider et publier.
       annulation plus de 24 h avant ou si Fabrice annule, conservé sinon ; reste payé à bord.
 
 ## 3. SumUp
