@@ -29,7 +29,7 @@ export function AcompteChauffeur({ m }: { m: Mission }) {
   const bloque = paiements.find((p) => p.statut === 'paye' && Number(p.remboursement_du) > Number(p.rembourse) && p.remboursement_bloque_le);
   const manuel = paiements.find((p) => p.remboursement_manuel)?.remboursement_manuel;
   const modes: { id: ModeRemboursement; titre: string }[] = [
-    { id: 'virement', titre: 'Virement' }, { id: 'especes', titre: 'Espèces' }, { id: 'sumup', titre: 'Appli SumUp' }, { id: 'cheque', titre: 'Chèque' },
+    { id: 'virement', titre: 'Virement' }, { id: 'especes', titre: 'Espèces' }, { id: 'sumup', titre: 'Fait dans SumUp' }, { id: 'cheque', titre: 'Chèque' },
   ];
 
   const faire = async (nom: string, fn: () => Promise<void>) => {
@@ -58,7 +58,7 @@ export function AcompteChauffeur({ m }: { m: Mission }) {
         <Note ton="feuille" icone="checkmark-circle-outline">
           Acompte de {euros(montant)} réglé le {dateCourte(new Date(m.acompte_paye_le!))}.
           {m.statut === 'annulee'
-            ? rembourse > 0 ? ` ${euros(rembourse)} remboursé${rembourse > 1 ? 's' : ''}${manuel ? ` (${modes.find((x) => x.id === manuel)?.titre.toLowerCase()})` : ''}.` : aRembourser > 0 ? ' Remboursement en attente.' : ' Conservé (annulation tardive, CGV).'
+            ? rembourse > 0 ? ` ${euros(rembourse)} remboursé${rembourse > 1 ? 's' : ''}${manuel ? ` (${manuel === 'sumup' ? 'depuis SumUp' : modes.find((x) => x.id === manuel)?.titre.toLowerCase()})` : ''}.` : aRembourser > 0 ? ' Remboursement en attente.' : ' Conservé (annulation tardive, CGV).'
             : ` Reste à encaisser : ${euros(Math.max(0, m.montant - montant))}.`}
         </Note>
       ) : null}
@@ -74,7 +74,7 @@ export function AcompteChauffeur({ m }: { m: Mission }) {
       {aRembourser > 0 ? (
         autrement ? (
           <View style={{ gap: space.s }}>
-            <Text style={type.small}>Vous avez rendu {euros(aRembourser)} au client vous-même ? Indiquez comment : les essais automatiques s'arrêtent et le client est prévenu.</Text>
+            <Text style={type.small}>Remboursez d'abord {euros(aRembourser)} au client vous-même, puis indiquez comment. Ces boutons ne déplacent pas d'argent : ils notent le remboursement, arrêtent les essais automatiques et préviennent le client.</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
               {modes.map((x) => (
                 <Bouton key={x.id} titre={x.titre} variante="contour" chargement={action === x.id} style={{ flexGrow: 1, paddingHorizontal: space.s }}
