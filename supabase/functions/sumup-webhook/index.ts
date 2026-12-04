@@ -38,7 +38,7 @@ export async function rembourser(admin: any, paiementId: string, cleSumup: strin
   const montant = Math.round(Number(r0.montant) * 100) / 100;
   const rb = await fetch(`${SUMUP}/v1.0/merchants/${marchand}/payments/${r0.transaction_id}/refunds`, {
     method: 'POST', headers: { Authorization: `Bearer ${cleSumup}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount: montant }),
+    body: JSON.stringify({ amount: Math.round(montant * 100) }), // en centimes (contrairement aux paiements, en euros)
   });
   if (!rb.ok) {
     console.error('SumUp remboursement', rb.status, await rb.text());

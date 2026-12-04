@@ -138,7 +138,7 @@ Deno.test('webhook : payé trop tard → remboursé aussitôt', async () => {
   await webhook(new Request('http://local', { method: 'POST', body: JSON.stringify({ id: 'chk-tard' }) }));
   const rb = appels.find((a) => a.url.includes('/refunds'))!;
   assertEquals(rb.url, 'https://api.sumup.com/v1.0/merchants/MCTEST/payments/tx-tard/refunds');
-  assertEquals(rb.corps, { amount: 17.3 });
+  assertEquals(rb.corps, { amount: 1730 }); // remboursement en centimes
   assertEquals(appels.find((a) => a.url.includes('remboursement_effectue'))!.corps, { p_paiement: 'p2', p_montant: 17.3, p_reservation: 'res-1' });
 });
 
@@ -236,6 +236,7 @@ Deno.test('rattrapage : paiement payé dont l’avis s’est perdu → course co
   assertEquals(appels.find((a) => a.url.includes('confirmer_paiement'))!.corps, { p_checkout: 'chk-perdu', p_transaction: 'tx-p', p_montant: 17.3 });
   assert(appels.some((a) => a.url.includes('paiement_echoue')));
   assertEquals(appels.find((a) => a.url.includes('/refunds'))!.url, 'https://api.sumup.com/v1.0/merchants/MCTEST/payments/tx-rb/refunds');
+  assertEquals(appels.find((a) => a.url.includes('/refunds'))!.corps, { amount: 800 });
 });
 
 Deno.test('rembourser : course invisible pour l’utilisateur → refusé', async () => {
