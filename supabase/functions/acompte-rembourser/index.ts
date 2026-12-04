@@ -35,8 +35,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
-    const cleSumup = Deno.env.get('SUMUP_API_KEY');
-    const marchand = Deno.env.get('SUMUP_MERCHANT_CODE');
+    const cleSumup = Deno.env.get('SUMUP_API_KEY')?.trim();
+    const marchand = Deno.env.get('SUMUP_MERCHANT_CODE')?.trim().toUpperCase();
     if (!cleSumup || !marchand) return reponse({ erreur: 'Paiement en ligne non configuré' }, 503);
     const jeton = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
     const { course_id } = await req.json();

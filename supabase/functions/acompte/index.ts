@@ -38,8 +38,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
-    const cleSumup = Deno.env.get('SUMUP_API_KEY');
-    const marchand = Deno.env.get('SUMUP_MERCHANT_CODE');
+    const cleSumup = Deno.env.get('SUMUP_API_KEY')?.trim();
+    const marchand = Deno.env.get('SUMUP_MERCHANT_CODE')?.trim().toUpperCase();
     if (!cleSumup || !marchand) return reponse({ erreur: 'Paiement en ligne non configuré (clé SumUp manquante)' }, 503);
 
     const jeton = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
@@ -90,6 +90,15 @@ Deno.serve(async (req) => {
       // le client reçoit un message simple, sans information sur le compte marchand.
       const raison = [checkout.error_code, checkout.message ?? checkout.error_message, checkout.param].filter(Boolean).join(' · ');
       console.error(`SumUp : paiement non créé (${r.status}${raison ? ` : ${raison}` : ''})`);
+      // Pour le support SumUp : la demande exacte (sans la clé) et la date, en heure UTC.
+      console.error('Diagnostic SumUp', JSON.stringify({
+        date_utc: new Date().toISOString(),
+        url: `${SUMUP}/v0.1/checkouts`,
+        methode: 'POST',
+        entetes: { Authorization: `Bearer ${cleSumup.slice(0, 7)}…(masquée)`, 'Content-Type': 'application/json' },
+        corps,
+        reponse: { statut: r.status, corps: checkout },
+      }));
       return reponse({ erreur: 'Paiement en ligne indisponible pour le moment. Réessayez plus tard ou appelez Fabrice.' }, 502);
     }
 

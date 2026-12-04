@@ -55,8 +55,8 @@ Deno.serve(async (req) => {
   try { ({ id } = await req.json()); } catch { return ok(); } // message illisible : rien à réessayer
   if (typeof id !== 'string' || !/^[\w-]{6,64}$/.test(id)) return ok();
   try {
-    const cleSumup = Deno.env.get('SUMUP_API_KEY')!;
-    const marchand = Deno.env.get('SUMUP_MERCHANT_CODE')!;
+    const cleSumup = Deno.env.get('SUMUP_API_KEY')?.trim()!;
+    const marchand = Deno.env.get('SUMUP_MERCHANT_CODE')?.trim().toUpperCase()!;
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, cleProjet('secrete'));
 
     // Seuls les paiements créés par l'appli sont relus chez SumUp : un identifiant inventé ne coûte

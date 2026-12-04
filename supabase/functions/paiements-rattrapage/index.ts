@@ -54,8 +54,8 @@ Deno.serve(async (req) => {
     const { data: j } = await admin.from('jetons_internes').select('valeur').eq('nom', 'rattrapage').maybeSingle();
     if (!j?.valeur || recu.length !== j.valeur.length || recu !== j.valeur) return json({ erreur: 'Non autorisé' }, 401);
 
-    const cleSumup = Deno.env.get('SUMUP_API_KEY');
-    const marchand = Deno.env.get('SUMUP_MERCHANT_CODE');
+    const cleSumup = Deno.env.get('SUMUP_API_KEY')?.trim();
+    const marchand = Deno.env.get('SUMUP_MERCHANT_CODE')?.trim().toUpperCase();
     if (!cleSumup || !marchand) return json({ erreur: 'Paiement en ligne non configuré' }, 503);
 
     const { data: liste, error } = await admin.rpc('paiements_a_verifier');
