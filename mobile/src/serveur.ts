@@ -360,7 +360,13 @@ export function ecouterAnnonces(surChangement: () => void): RealtimeChannel | nu
 export type Paiement = {
   id: string; course_id: string; montant: number; statut: 'en_attente' | 'paye' | 'echoue' | 'expire' | 'rembourse';
   lien: string | null; cree_le: string; paye_le: string | null; remboursement_du: number; rembourse: number; rembourse_le: string | null;
+  remboursement_bloque_le?: string | null; remboursement_manuel?: ModeRemboursement | null;
 };
+
+// Fabrice a remboursé lui-même (migration 25) : compté, essais automatiques arrêtés, client prévenu.
+export type ModeRemboursement = 'virement' | 'especes' | 'cheque' | 'sumup';
+export const rembourseAutrement = (courseId: string, mode: ModeRemboursement) =>
+  rpc<number>('rembourse_autrement', { p_course: courseId, p_mode: mode });
 
 async function fonction<T>(nom: string, corps: Record<string, unknown>, defaut = 'Paiement indisponible pour le moment. Réessayez ou appelez Fabrice.'): Promise<T> {
   if (!supabase) throw new Error('Serveur non configuré');

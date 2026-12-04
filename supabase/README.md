@@ -477,6 +477,20 @@ balance ». Le remboursement reste dû et le rattrapage le retente **toutes les 
 Mise en place : exécuter `20261127000000_remboursement_bloque.sql`, puis redéployer `acompte-rembourser`,
 `sumup-webhook` et `paiements-rattrapage`.
 
+## Remboursement manuel en dernier recours (migration 25)
+
+Si le remboursement automatique reste bloqué, Fabrice prend le relais :
+
+- **Relance à 24 h** : toujours bloqué 24 h après le premier refus de SumUp → seconde notification à
+  Fabrice, « Remboursement toujours bloqué » (une seule fois).
+- **« Remboursé autrement »** (fiche de la course › Acompte) : Fabrice rend l'argent lui-même (virement,
+  espèces, chèque ou depuis l'appli SumUp) et indique comment. Le remboursement est compté, les essais
+  automatiques s'arrêtent (pas de double remboursement) et le client reçoit « Acompte remboursé ».
+  Refusé pendant un essai automatique en cours chez SumUp : réessayer une minute après.
+
+Mise en place : exécuter `20261128000000_remboursement_manuel.sql` (après la migration 24). Nouvelle
+version de l'appli nécessaire pour le bouton (pas de nouveau module natif : `npm run appli` suffit).
+
 ## Avant l'ouverture aux clients : remise à zéro (une seule fois)
 
 Les essais ont consommé de vrais numéros (BC-…, F-…, AV-…) : les factures réelles doivent

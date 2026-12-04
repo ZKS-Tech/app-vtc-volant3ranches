@@ -3,7 +3,7 @@ import { Linking, Share, Text, View } from 'react-native';
 import { Mission, useChauffeur } from './chauffeur';
 import { heureDe } from './chauffeurUi';
 import { dateCourte, emailValide, euros } from './data';
-import { Paiement, paiementsDe } from './serveur';
+import { ModeRemboursement, Paiement, paiementsDe, rembourseAutrement } from './serveur';
 import { space } from './theme';
 import { Bouton, Note } from './ui';
 import { useTheme } from './useTheme';
@@ -16,6 +16,7 @@ export function AcompteChauffeur({ m }: { m: Mission }) {
   const [paiements, setPaiements] = useState<Paiement[]>([]);
   const [action, setAction] = useState<string | null>(null);
   const [erreur, setErreur] = useState('');
+  const [autrement, setAutrement] = useState(false);
   const montant = Number(m.acompte_montant ?? 0);
   const paye = !!m.acompte_paye_le;
 
@@ -25,6 +26,11 @@ export function AcompteChauffeur({ m }: { m: Mission }) {
 
   const aRembourser = paiements.reduce((t, p) => t + (p.statut === 'paye' ? Math.max(0, Number(p.remboursement_du) - Number(p.rembourse)) : 0), 0);
   const rembourse = paiements.reduce((t, p) => t + Number(p.rembourse), 0);
+  const bloque = paiements.find((p) => p.statut === 'paye' && Number(p.remboursement_du) > Number(p.rembourse) && p.remboursement_bloque_le);
+  const manuel = paiements.find((p) => p.remboursement_manuel)?.remboursement_manuel;
+  const modes: { id: ModeRemboursement; titre: string }[] = [
+    { id: 'virement', titre: 'Virement' }, { id: 'especes', titre: 'Espèces' }, { id: 'sumup', titre: 'Appli SumUp' }, { id: 'cheque', titre: 'Chèque' },
+  ];
 
   const faire = async (nom: string, fn: () => Promise<void>) => {
     setAction(nom); setErreur('');
@@ -52,13 +58,39 @@ export function AcompteChauffeur({ m }: { m: Mission }) {
         <Note ton="feuille" icone="checkmark-circle-outline">
           Acompte de {euros(montant)} réglé le {dateCourte(new Date(m.acompte_paye_le!))}.
           {m.statut === 'annulee'
-            ? rembourse > 0 ? ` ${euros(rembourse)} remboursé${rembourse > 1 ? 's' : ''}.` : aRembourser > 0 ? ' Remboursement en attente.' : ' Conservé (annulation tardive, CGV).'
+            ? rembourse > 0 ? ` ${euros(rembourse)} remboursé${rembourse > 1 ? 's' : ''}${manuel ? ` (${modes.find((x) => x.id === manuel)?.titre.toLowerCase()})` : ''}.` : aRembourser > 0 ? ' Remboursement en attente.' : ' Conservé (annulation tardive, CGV).'
             : ` Reste à encaisser : ${euros(Math.max(0, m.montant - montant))}.`}
         </Note>
       ) : null}
       {aRembourser > 0 ? (
         <Bouton titre={`Rembourser ${euros(aRembourser)}`} variante="contour" icone="return-down-back-outline" chargement={action === 'rembourser'}
           onPress={() => faire('rembourser', async () => { const r = await rembourser(m.id); annoncer(`${euros(r)} remboursés à ${m.nom}.`); setPaiements(await paiementsDe(m.id)); })} />
+      ) : null}
+      {aRembourser > 0 && bloque ? (
+        <Note ton="alerte" icone="time-outline">
+          Bloqué chez SumUp depuis le {dateCourte(new Date(bloque.remboursement_bloque_le!))} à {heureDe(new Date(bloque.remboursement_bloque_le!))} (solde insuffisant ou refus). Nouvel essai automatique toutes les 15 minutes. Si le client attend trop, remboursez-le vous-même.
+        </Note>
+      ) : null}
+      {aRembourser > 0 ? (
+        autrement ? (
+          <View style={{ gap: space.s }}>
+            <Text style={type.small}>Vous avez rendu {euros(aRembourser)} au client vous-même ? Indiquez comment : les essais automatiques s'arrêtent et le client est prévenu.</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+              {modes.map((x) => (
+                <Bouton key={x.id} titre={x.titre} variante="contour" chargement={action === x.id} style={{ flexGrow: 1, paddingHorizontal: space.s }}
+                  onPress={() => faire(x.id, async () => {
+                    const r = await rembourseAutrement(m.id, x.id);
+                    annoncer(`${euros(r)} notés comme remboursés à ${m.nom}.`);
+                    setAutrement(false);
+                    setPaiements(await paiementsDe(m.id));
+                  })} />
+              ))}
+            </View>
+            <Bouton titre="Annuler" variante="texte" onPress={() => setAutrement(false)} />
+          </View>
+        ) : (
+          <Bouton titre="Remboursé autrement" variante="texte" icone="hand-left-outline" onPress={() => setAutrement(true)} />
+        )
       ) : null}
       {lienPossible ? (
         <>
