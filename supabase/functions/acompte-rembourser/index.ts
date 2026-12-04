@@ -5,6 +5,11 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 
 const SUMUP = 'https://api.sumup.com';
+// Raison lisible d'un refus de SumUp (« detail » de sa réponse JSON), pour la notification à Fabrice.
+const raisonSumup = (texte: string): string => {
+  try { const j = JSON.parse(texte); const r = j.detail ?? j.message ?? j.title; if (r) return String(r).slice(0, 200); } catch { /* pas du JSON */ }
+  return texte.slice(0, 200);
+};
 // Clés du projet fournies par Supabase : anciens noms (ANON / SERVICE_ROLE) ou nouveaux
 // (SUPABASE_PUBLISHABLE_KEYS / SUPABASE_SECRET_KEYS, objets JSON { default: "sb_…" }).
 function cleProjet(type: 'publique' | 'secrete'): string {
@@ -62,9 +67,15 @@ Deno.serve(async (req) => {
         body: JSON.stringify({ amount: Math.round(montant * 100) }), // en centimes (contrairement aux paiements, en euros)
       });
       if (!r.ok) {
-        console.error('SumUp remboursement', r.status, await r.text());
+        const detail = await r.text();
+        console.error('SumUp remboursement', r.status, detail);
+        // Fabrice (et le client) prévenus une seule fois ; le rattrapage retente toutes les 15 minutes.
+        const solde = r.status === 409 && /balance/i.test(detail);
+        await admin.rpc('signaler_remboursement_bloque', { p_paiement: p.id, p_solde: solde, p_detail: `${r.status} ${raisonSumup(detail)}` });
         await admin.rpc('liberer_remboursement', { p_paiement: p.id, p_reservation: r0.reservation });
-        return reponse({ erreur: 'SumUp a refusé le remboursement. Il sera retenté automatiquement ; sinon, remboursez depuis SumUp.', rembourse }, 502);
+        return reponse({ erreur: solde
+          ? 'Solde SumUp insuffisant pour l’instant : le remboursement sera fait automatiquement dès que possible.'
+          : 'SumUp a refusé le remboursement. Il sera retenté automatiquement ; sinon, remboursez depuis SumUp.', rembourse }, 502);
       }
       await admin.rpc('remboursement_effectue', { p_paiement: p.id, p_montant: montant, p_reservation: r0.reservation });
       rembourse += montant;

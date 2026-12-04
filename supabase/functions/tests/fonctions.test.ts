@@ -186,6 +186,23 @@ Deno.test('rembourser : SumUp refuse → réservation libérée pour un nouvel e
   assertEquals(r.status, 502);
   assertEquals(appels.find((a) => a.url.includes('liberer_remboursement'))!.corps, { p_paiement: 'p1', p_reservation: 'res-9' });
   assert(!appels.some((a) => a.url.includes('remboursement_effectue')));
+  assertEquals(appels.find((a) => a.url.includes('signaler_remboursement_bloque'))!.corps, { p_paiement: 'p1', p_solde: false, p_detail: '500 {"error":"down"}' });
+});
+
+Deno.test('rembourser : solde SumUp insuffisant → Fabrice prévenu, nouvel essai automatique', async () => {
+  appels = [];
+  reponses = {
+    '/rest/v1/courses': () => ({ id: COURSE }),
+    'rpc/remboursements_dus': () => [{ id: 'p1', transaction_id: 'tx-9', remboursement_du: 1, rembourse: 0 }],
+    'rpc/reserver_remboursement': () => [{ reservation: 'res-9', montant: 1, transaction_id: 'tx-9' }],
+    'POST /refunds': () => new Response(JSON.stringify({ status: 409, title: 'Conflict', detail: 'Not enough available balance to perform the operation at the moment.' }), { status: 409 }),
+  };
+  const r = await rembourser(requete({ course_id: COURSE }));
+  assertEquals(r.status, 502);
+  assert((await r.json()).erreur.startsWith('Solde SumUp insuffisant'));
+  assertEquals(appels.find((a) => a.url.includes('signaler_remboursement_bloque'))!.corps,
+    { p_paiement: 'p1', p_solde: true, p_detail: '409 Not enough available balance to perform the operation at the moment.' });
+  assert(appels.some((a) => a.url.includes('liberer_remboursement')));
 });
 
 Deno.test('webhook : base ou SumUp indisponible → erreur, pour que SumUp réessaie', async () => {

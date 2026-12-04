@@ -120,6 +120,7 @@ if (process.argv[4]) {
     await db.exec(readFileSync(process.argv[25], 'utf8'));
     ok(true, 'migration 23 (double authentification) appliquée sans erreur');
   }
+  if (process.argv[26]) { await db.exec(readFileSync(process.argv[26], 'utf8')); ok(true, 'migration 24 (remboursement bloqué) appliquée sans erreur'); }
 }
 
 
@@ -1096,6 +1097,35 @@ if (process.argv[23]) {
   }
 }
 
+
+if (process.argv[26]) {
+  console.log('--- remboursement bloqué');
+  const srv = async (sql) => { await db.exec('reset role'); return (await db.query(sql)).rows; };
+  const C = 'cccccccc-3333-3333-3333-cccccccccccc';
+  await srv(`insert into auth.users (id) values ('${C}') on conflict do nothing`);
+  await srv(`insert into public.appareils (token, user_id) values ('ExponentPushToken[tel-solde]', '${C}') on conflict do nothing`);
+  const c = (await srv(`insert into public.courses (client_id, depart_libelle, arrivee_libelle, date_heure, passagers, bagages, offre_id, distance_km, montant, prix_km, nom, telephone, email, statut, source, acompte_montant)
+    values ('${C}', 'A', 'B', now() + interval '12 days', 1, 0, 'tesla', 50, 90, 1.8, 'Client Solde', '0600000000', 'c@x.fr', 'annulee', 'telephone', 1) returning id`))[0];
+  await srv(`insert into public.paiements (course_id, montant, statut, checkout_id, transaction_id, remboursement_du) values ('${c.id}', 1, 'paye', 'solde-1', 'tx-s', 1)`);
+  const p = (await srv(`select id from public.paiements where checkout_id = 'solde-1'`))[0].id;
+  await srv(`delete from net.envois`);
+  await srv(`select public.signaler_remboursement_bloque('${p}', true, '409 Not enough available balance')`);
+  await srv(`select public.signaler_remboursement_bloque('${p}', true, '409 Not enough available balance')`);
+  let m = (await srv(`select body from net.envois`)).map((x) => x.body).flat();
+  ok(m.filter((x) => x.title?.startsWith('Remboursement en attente')).length === 1, 'Fabrice prévenu une seule fois du remboursement bloqué');
+  ok(m.some((x) => x.title === 'Remboursement en cours'), 'le client est informé que son remboursement est en cours');
+  ok(m.find((x) => x.title?.startsWith('Remboursement en attente'))?.body.includes('solde SumUp insuffisant'), 'la raison (solde) est donnée à Fabrice');
+  await srv(`delete from net.envois`);
+  const res = await srv(`select * from public.reserver_remboursement('${p}')`);
+  await srv(`select public.remboursement_effectue('${p}', 1, '${res[0].reservation}')`);
+  m = (await srv(`select body from net.envois`)).map((x) => x.body).flat();
+  ok(m.some((x) => x.title?.startsWith('Remboursement effectué')) && m.some((x) => x.title === 'Acompte remboursé'), 'remboursement passé ensuite : Fabrice et le client prévenus');
+  const r = await srv(`select statut, rembourse from public.paiements where id = '${p}'`);
+  ok(r[0].statut === 'rembourse' && Number(r[0].rembourse) === 1, 'paiement compté remboursé');
+  await en(C);
+  await echoue(() => q(`select public.signaler_remboursement_bloque('${p}', true, 'x')`), 'un client ne peut pas appeler signaler_remboursement_bloque');
+}
+
 if (process.argv[24]) {
   console.log('--- téléphone non transférable sans preuve');
   const srv = async (sql) => { await db.exec('reset role'); return (await db.query(sql)).rows; };
@@ -1188,11 +1218,11 @@ if (process.argv[25]) {
 }
 
 // Remise à zéro avant lancement (supabase/scripts/remise-a-zero-lancement.sql), en dernier.
-if (process.argv[26]) {
+if (process.argv[27]) {
   console.log('--- remise à zéro avant lancement');
   await db.exec('reset role');
   const reelles = Number((await db.query(`select count(*)::int n from public.documents where not test`)).rows[0].n);
-  await db.exec(readFileSync(process.argv[26], 'utf8').replace(/^select \(select count[\s\S]*$/m, ''));
+  await db.exec(readFileSync(process.argv[27], 'utf8').replace(/^select \(select count[\s\S]*$/m, ''));
   const n = (await db.query(`select (select count(*)::int from public.courses) c, (select count(*)::int from public.documents) d,
     (select count(*)::int from public.fiches_clients) f, (select count(*)::int from public.compteurs_documents) k,
     (select count(*)::int from auth.users) u, (select count(*)::int from public.offres) o`)).rows[0];
@@ -1210,7 +1240,7 @@ if (process.argv[26]) {
   await db.exec(`alter table public.documents disable trigger documents_figes`);
   for (let i = 0; i < 101; i++) await db.exec(`insert into public.documents (type, numero, course_id, total_ht, tva, total_ttc, contenu) values ('commande', 'X-${i}', '${c.id}', 1, 0, 1, '{}')`);
   await db.exec(`alter table public.documents enable trigger documents_figes`);
-  try { await db.exec(readFileSync(process.argv[26], 'utf8')); } catch (e) { refus = /Arrêt/.test(e.message); await db.exec('rollback').catch(() => {}); }
+  try { await db.exec(readFileSync(process.argv[27], 'utf8')); } catch (e) { refus = /Arrêt/.test(e.message); await db.exec('rollback').catch(() => {}); }
   ok(refus, 'le script refuse de tourner une fois l\'appli en service');
 }
 

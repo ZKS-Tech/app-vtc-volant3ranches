@@ -8,6 +8,11 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 
 const SUMUP = 'https://api.sumup.com';
+// Raison lisible d'un refus de SumUp (« detail » de sa réponse JSON), pour la notification à Fabrice.
+const raisonSumup = (texte: string): string => {
+  try { const j = JSON.parse(texte); const r = j.detail ?? j.message ?? j.title; if (r) return String(r).slice(0, 200); } catch { /* pas du JSON */ }
+  return texte.slice(0, 200);
+};
 function cleProjet(type: 'publique' | 'secrete'): string {
   const [liste, une, ancienne] = type === 'publique'
     ? ['SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_ANON_KEY']
@@ -37,7 +42,11 @@ export async function rembourser(admin: any, paiementId: string, cleSumup: strin
     body: JSON.stringify({ amount: Math.round(montant * 100) }), // en centimes (contrairement aux paiements, en euros)
   });
   if (!rb.ok) {
-    console.error('SumUp remboursement', rb.status, await rb.text());
+    const detail = await rb.text();
+    console.error('SumUp remboursement', rb.status, detail);
+    // Fabrice (et le client) prévenus une seule fois ; le rattrapage retente toutes les 15 minutes.
+    const solde = rb.status === 409 && /balance/i.test(detail);
+    await admin.rpc('signaler_remboursement_bloque', { p_paiement: paiementId, p_solde: solde, p_detail: `${rb.status} ${raisonSumup(detail)}` });
     await admin.rpc('liberer_remboursement', { p_paiement: paiementId, p_reservation: r0.reservation });
     return 0; // retenté par le rattrapage
   }

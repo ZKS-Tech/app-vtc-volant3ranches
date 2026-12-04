@@ -463,6 +463,20 @@ déplacées sans déconnexion.
 `delete from auth.mfa_factors where user_id = (select id from public.profils where role = 'chauffeur');`
 puis se reconnecter avec le mot de passe et réactiver la double authentification.
 
+## Remboursement bloqué chez SumUp (migration 24)
+
+SumUp rembourse à partir du **solde SumUp** (pas du compte bancaire). Si ce solde est trop faible
+(paiement tout juste encaissé, solde déjà viré à la banque), SumUp refuse : « Not enough available
+balance ». Le remboursement reste dû et le rattrapage le retente **toutes les 15 minutes**, tout seul.
+
+- Au premier refus, Fabrice reçoit « Remboursement en attente » (une seule fois par paiement), avec la
+  raison ; le client reçoit « Remboursement en cours ».
+- Quand le remboursement passe, le client reçoit « Acompte remboursé » et Fabrice « Remboursement effectué ».
+- Les montants de remboursement sont envoyés à SumUp **en centimes** (les paiements, eux, en euros).
+
+Mise en place : exécuter `20261127000000_remboursement_bloque.sql`, puis redéployer `acompte-rembourser`,
+`sumup-webhook` et `paiements-rattrapage`.
+
 ## Avant l'ouverture aux clients : remise à zéro (une seule fois)
 
 Les essais ont consommé de vrais numéros (BC-…, F-…, AV-…) : les factures réelles doivent
