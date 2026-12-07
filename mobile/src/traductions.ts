@@ -40,7 +40,7 @@ export const EN: Record<string, string> = {
   "Passées": "Past",
   "Aucune course prévue": "No rides booked",
   "Pas encore de course passée": "No past rides yet",
-  "Réservez votre prochain transfert : Fabrice vous confirme sous 30 minutes.": "Book your next transfer: Fabrice confirms within 30 minutes.",
+  "Réservez votre prochain transfert : Fabrice vous confirme sous {n} minutes.": "Book your next transfer: Fabrice confirms within {n} minutes.",
   "Vos courses terminées apparaîtront ici, avec leur montant.": "Your completed rides will appear here, with their price.",
   "Réserver une course": "Book a ride",
   "Votre chauffeur privé dans le Tarn": "Your private driver in the Tarn",
