@@ -33,7 +33,7 @@ Liste préparée avant l'étape des emails. Pour SumUp, la liste détaillée est
 - [ ] La mention ajoutée en bas des factures pour les **clients professionnels** (pénalités de
       retard, indemnité forfaitaire de 40 €), absente de ses modèles.
 - [ ] Les factures émises ne se modifient plus : une erreur se corrigera par un **avoir** (à faire).
-- [x] **CGV** : nouvelle version rédigée (`docs/conditions-generales-de-vente.md`), à valider, puis publiée sur https://volant3ranches-vtc.pages.dev (le site vitrine ne peut pas être modifié).
+- [x] **CGV** : nouvelle version rédigée (`docs/conditions-generales-de-vente.md`), à valider, puis publiée sur https://volant3ranches-vtc.volant3ranches-99d.workers.dev (le site vitrine ne peut pas être modifié).
       annulation plus de 24 h avant ou si Fabrice annule, conservé sinon ; reste payé à bord.
 
 ## 3. SumUp

@@ -217,7 +217,7 @@ Confidentialité) ; les documents comptables (factures) restent conservés penda
 
 Les données du client sont utilisées pour gérer ses réservations et la relation client, dans le respect
 du RGPD. Le détail (données, durées de conservation, droits) figure dans la
-[politique de confidentialité](https://volant3ranches-vtc.pages.dev/politique-de-confidentialite/).
+[politique de confidentialité](https://volant3ranches-vtc.volant3ranches-99d.workers.dev/politique-de-confidentialite/).
 
 ## Article 17 — Réclamations et médiation
 
