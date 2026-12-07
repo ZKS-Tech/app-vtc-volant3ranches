@@ -491,6 +491,19 @@ Si le remboursement automatique reste bloqué, Fabrice prend le relais :
 Mise en place : exécuter `20261128000000_remboursement_manuel.sql` (après la migration 24). Nouvelle
 version de l'appli nécessaire pour le bouton (pas de nouveau module natif : `npm run appli` suffit).
 
+## Annulation par Fabrice : l'acompte suit les frais (migration 26)
+
+Avant, une course annulée depuis la fiche Mission remboursait toujours tout l'acompte, même quand le
+client prévenait tard et que des frais lui étaient facturés (contraire aux CGV, art. 6.4).
+- Fabrice indique **qui annule** : « Le client annule » (frais CGV proposés, modifiables) ou
+  « J'annule » (aucun frais).
+- L'acompte paie d'abord les frais : frais à 0 → remboursé en entier ; frais plus petits → la
+  différence est remboursée ; frais égaux ou plus grands → acompte conservé. L'écran affiche le
+  montant exact avant de confirmer.
+- Un paiement en double ou arrivé trop tard reste remboursé en entier.
+
+Mise en place : exécuter `20261129000000_annulation_par_fabrice.sql`.
+
 ## Avant l'ouverture aux clients : remise à zéro (une seule fois)
 
 Les essais ont consommé de vrais numéros (BC-…, F-…, AV-…) : les factures réelles doivent

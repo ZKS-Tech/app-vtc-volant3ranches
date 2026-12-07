@@ -122,6 +122,7 @@ if (process.argv[4]) {
   }
   if (process.argv[26]) { await db.exec(readFileSync(process.argv[26], 'utf8')); ok(true, 'migration 24 (remboursement bloqué) appliquée sans erreur'); }
   if (process.argv[27]) { await db.exec(readFileSync(process.argv[27], 'utf8')); ok(true, 'migration 25 (remboursement manuel) appliquée sans erreur'); }
+  if (process.argv[28]) { await db.exec(readFileSync(process.argv[28], 'utf8')); ok(true, 'migration 26 (annulation par Fabrice) appliquée sans erreur'); }
 }
 
 
@@ -1169,6 +1170,31 @@ if (process.argv[27]) {
   await echoue(() => q(`select public.rembourse_autrement('${c.id}', 'virement')`), 'second appui : rien à rembourser');
 }
 
+
+if (process.argv[28]) {
+  console.log('--- annulation par Fabrice : l\'acompte suit les frais');
+  const srv = async (sql) => { await db.exec('reset role'); return (await db.query(sql)).rows; };
+  const C = 'cccccccc-5555-5555-5555-cccccccccccc';
+  await srv(`insert into auth.users (id) values ('${C}') on conflict do nothing`);
+  const cas = async (n, frais, doublon = false) => {
+    const c = (await srv(`insert into public.courses (client_id, depart_libelle, arrivee_libelle, date_heure, passagers, bagages, offre_id, distance_km, montant, prix_km, nom, telephone, email, statut, source, acompte_montant, acompte_paye_le)
+      values ('${C}', 'A', 'B', now() + interval '${20 + n} hours', 1, 0, 'tesla', 50, 90, 1.8, 'Client Frais', '0600000000', 'c@x.fr', 'confirmee', 'telephone', 9, now()) returning id`))[0];
+    await srv(`insert into public.paiements (course_id, montant, statut, checkout_id, transaction_id, remboursement_du, paye_le) values ('${c.id}', 9, 'paye', 'fr-${n}', 'tx-fr-${n}', 0, now() - interval '1 hour')`);
+    if (doublon) await srv(`insert into public.paiements (course_id, montant, statut, checkout_id, transaction_id, remboursement_du, paye_le) values ('${c.id}', 9, 'paye', 'fr-${n}-b', 'tx-fr-${n}-b', 9, now())`);
+    await en(fabrice);
+    await q(`select public.annuler_course_chauffeur('${c.id}', ${frais})`);
+    return (await srv(`select checkout_id, remboursement_du from public.paiements where course_id = '${c.id}' order by paye_le`)).map((x) => Number(x.remboursement_du));
+  };
+  let r = await cas(1, 0);
+  ok(r[0] === 9, `frais 0 € : acompte remboursé en entier (${r[0]} €)`);
+  r = await cas(2, 5);
+  ok(r[0] === 4, `frais 5 € pour un acompte de 9 € : 4 € remboursés (${r[0]} €)`);
+  r = await cas(3, 45);
+  ok(r[0] === 0, `frais 45 € : acompte conservé (${r[0]} €)`);
+  r = await cas(4, 45, true);
+  ok(r[0] === 0 && r[1] === 9, `doublon : le second paiement reste remboursé en entier (${r.join(' / ')})`);
+}
+
 if (process.argv[24]) {
   console.log('--- téléphone non transférable sans preuve');
   const srv = async (sql) => { await db.exec('reset role'); return (await db.query(sql)).rows; };
@@ -1261,11 +1287,11 @@ if (process.argv[25]) {
 }
 
 // Remise à zéro avant lancement (supabase/scripts/remise-a-zero-lancement.sql), en dernier.
-if (process.argv[28]) {
+if (process.argv[29]) {
   console.log('--- remise à zéro avant lancement');
   await db.exec('reset role');
   const reelles = Number((await db.query(`select count(*)::int n from public.documents where not test`)).rows[0].n);
-  await db.exec(readFileSync(process.argv[28], 'utf8').replace(/^select \(select count[\s\S]*$/m, ''));
+  await db.exec(readFileSync(process.argv[29], 'utf8').replace(/^select \(select count[\s\S]*$/m, ''));
   const n = (await db.query(`select (select count(*)::int from public.courses) c, (select count(*)::int from public.documents) d,
     (select count(*)::int from public.fiches_clients) f, (select count(*)::int from public.compteurs_documents) k,
     (select count(*)::int from auth.users) u, (select count(*)::int from public.offres) o`)).rows[0];
@@ -1283,7 +1309,7 @@ if (process.argv[28]) {
   await db.exec(`alter table public.documents disable trigger documents_figes`);
   for (let i = 0; i < 101; i++) await db.exec(`insert into public.documents (type, numero, course_id, total_ht, tva, total_ttc, contenu) values ('commande', 'X-${i}', '${c.id}', 1, 0, 1, '{}')`);
   await db.exec(`alter table public.documents enable trigger documents_figes`);
-  try { await db.exec(readFileSync(process.argv[28], 'utf8')); } catch (e) { refus = /Arrêt/.test(e.message); await db.exec('rollback').catch(() => {}); }
+  try { await db.exec(readFileSync(process.argv[29], 'utf8')); } catch (e) { refus = /Arrêt/.test(e.message); await db.exec('rollback').catch(() => {}); }
   ok(refus, 'le script refuse de tourner une fois l\'appli en service');
 }
 

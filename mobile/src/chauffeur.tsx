@@ -139,10 +139,10 @@ export function ChauffeurProvider({ children }: { children: ReactNode }) {
     annuler: async (id, frais) => {
       const m = versMission(await rpcChauffeur('annuler_course_chauffeur', { p_course: id, p_frais: frais }));
       fusionMission(m);
-      // Annulation par Fabrice : l'acompte est rendu en entier.
+      // Acompte : remboursé selon les frais (la base décide) ; en cas d'échec, nouvel essai automatique.
       if (m.acompte_paye_le) {
-        const r = await rembourserTout(id).catch((e) => { annoncer(`Remboursement à refaire : ${e instanceof Error ? e.message : e}`); return null; });
-        if (r) annoncer(`Acompte de ${euros(r)} remboursé à ${m.nom}.`);
+        const r = await rembourserTout(id).catch((e) => { annoncer(e instanceof Error ? e.message : String(e)); return null; });
+        if (r) annoncer(`${euros(r)} d'acompte remboursés à ${m.nom}.`);
       }
     },
     lienAcompte: async (id) => {

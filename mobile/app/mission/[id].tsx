@@ -6,7 +6,7 @@ import { libelleSource, useChauffeur } from '../../src/chauffeur';
 import { DemandeCarte, TrajetLibre, appeler, dansCombien, ecrireEmail, ecrireSms, heureDe, ouvrirGps, useMaintenant } from '../../src/chauffeurUi';
 import { dateCourte, duree, euros, fraisAnnulation, offre } from '../../src/data';
 import { Couleurs, f, radius, sansContourWeb, space } from '../../src/theme';
-import { Bouton, Ligne, Note, Teinture, Titre, teintesDe } from '../../src/ui';
+import { Bouton, Ligne, Note, Segment, Teinture, Titre, teintesDe } from '../../src/ui';
 import { useMessagerie } from '../../src/messagerie';
 import { AcompteChauffeur } from '../../src/AcompteChauffeur';
 import { FaireAvoir, Facturer, ListeDocuments, useDocumentsCourse } from '../../src/Documents';
@@ -25,6 +25,7 @@ export default function Mission() {
   const [noteSauvee, setNoteSauvee] = useState(true);
   const [annulation, setAnnulation] = useState(false);
   const [frais, setFrais] = useState('');
+  const [parClient, setParClient] = useState(true); // qui annule : le client (CGV) ou Fabrice (rien à payer)
   const [action, setAction] = useState<string | null>(null);
   const [erreur, setErreur] = useState('');
   const [finCourse, setFinCourse] = useState(false);
@@ -38,6 +39,9 @@ export default function Mission() {
   const o = offre(m.offre_id as 'tesla' | 'van');
   const fi = fiche(m.fiche_id);
   const conseil = fraisAnnulation(m.date);
+  const fraisCgv = Math.round(m.montant * conseil.taux * 100) / 100;
+  const fraisSaisis = parClient ? Math.max(0, Number((frais || String(fraisCgv)).replace(',', '.')) || 0) : 0;
+  const acomptePaye = m.acompte_paye_le ? Number(m.acompte_montant ?? 0) : 0;
   const faire = async (nom: string, fn: () => Promise<void>) => {
     setAction(nom); setErreur('');
     try { await fn(); } catch (e) { setErreur(e instanceof Error ? e.message : String(e)); } finally { setAction(null); }
@@ -169,25 +173,39 @@ export default function Mission() {
         annulation ? (
           <View style={[s.bloc, { padding: space.l, gap: space.m }]}>
             <Text style={type.h3}>Annuler la course</Text>
-            <Text style={type.small}>Selon les CGV : {conseil.texte} ({euros(m.montant * conseil.taux)})</Text>
-            {m.acompte_paye_le ? <Text style={type.small}>L'acompte de {euros(Number(m.acompte_montant ?? 0))} sera remboursé au client.</Text> : null}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-              <Text style={type.body}>Frais facturés</Text>
-              <TextInput value={frais} onChangeText={setFrais} keyboardType="decimal-pad" placeholder={String(m.montant * conseil.taux).replace('.', ',')} placeholderTextColor={c.placeholder} style={[s.montant]} />
-              <Text style={type.body}>€</Text>
-            </View>
+            <Segment options={[{ id: 'client', titre: 'Le client annule' }, { id: 'moi', titre: 'J’annule' }]} valeur={parClient ? 'client' : 'moi'}
+              onChange={(v) => { setParClient(v === 'client'); setFrais(''); }} />
+            {parClient
+              ? <Text style={type.small}>Selon les CGV : {conseil.texte} ({euros(fraisCgv)})</Text>
+              : <Text style={type.small}>Vous ne pouvez pas assurer la course : rien n’est facturé au client.</Text>}
+            {parClient ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
+                <Text style={type.body}>Frais facturés</Text>
+                <TextInput value={frais} onChangeText={setFrais} keyboardType="decimal-pad" placeholder={String(fraisCgv).replace('.', ',')} placeholderTextColor={c.placeholder} style={[s.montant]} />
+                <Text style={type.body}>€</Text>
+              </View>
+            ) : null}
+            {acomptePaye > 0 ? (
+              <Text style={type.small}>
+                {fraisSaisis <= 0
+                  ? `L'acompte de ${euros(acomptePaye)} sera remboursé au client.`
+                  : fraisSaisis >= acomptePaye
+                  ? `L'acompte de ${euros(acomptePaye)} est conservé et déduit des frais : reste ${euros(fraisSaisis - acomptePaye)} à facturer.`
+                  : `L'acompte de ${euros(acomptePaye)} paie les frais : ${euros(acomptePaye - fraisSaisis)} remboursés au client.`}
+              </Text>
+            ) : null}
             <View style={{ flexDirection: 'row', gap: space.s }}>
               <Bouton titre="Garder" variante="contour" onPress={() => setAnnulation(false)} style={{ flex: 1 }} />
               <Bouton
                 titre="Annuler la course"
                 chargement={action === 'annuler'}
-                onPress={() => faire('annuler', async () => { await annuler(m.id, Number((frais || String(m.montant * conseil.taux)).replace(',', '.')) || 0); setAnnulation(false); })}
+                onPress={() => faire('annuler', async () => { await annuler(m.id, fraisSaisis); setAnnulation(false); })}
                 style={{ flex: 1.4, backgroundColor: '#B3261E' }}
               />
             </View>
           </View>
         ) : (
-          <Bouton titre="Annuler la course (client qui prévient…)" variante="texte" onPress={() => setAnnulation(true)} />
+          <Bouton titre="Annuler la course" variante="texte" onPress={() => setAnnulation(true)} />
         )
       ) : null}
     </ScrollView>
