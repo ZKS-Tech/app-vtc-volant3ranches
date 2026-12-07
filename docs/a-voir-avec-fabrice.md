@@ -40,3 +40,22 @@ Liste préparée avant l'étape des emails. Pour SumUp, la liste détaillée est
 
 Voir `docs/sumup-avec-fabrice.md` : activer les paiements en ligne, code marchand, clé API à coller
 dans Supabase, puis un essai réel.
+
+## À faire — 8 décembre : remboursement de l'acompte moins 3 %
+
+Constat (test du 7/12) : dans SumUp, le remboursement de 1,00 € est refusé, celui de 0,97 € passe.
+SumUp rembourse depuis le solde, qui contient le paiement **moins ses frais** : rendre 100 % est
+impossible tant qu'aucun autre argent n'est sur le solde.
+
+Demande : rembourser automatiquement l'acompte **moins 3 %**, pour que le remboursement automatique
+passe toujours, et l'écrire dans les CGV (article 6.4).
+
+Points à trancher avant de coder :
+- Le taux réel des frais SumUp (3 % ? 2,5 % ?) : prendre le taux exact, arrondi au centime supérieur.
+- Si c'est **Fabrice** qui annule ou refuse : la loi impose de rendre **toutes** les sommes versées
+  (pas de retenue possible) → garder 100 % dans ce cas (avec le mode « Remboursé autrement » si le
+  solde manque), et ne retenir les frais que si c'est le **client** qui annule.
+- Afficher la retenue au client avant le paiement (écran de réservation, page de paiement, email).
+
+À modifier : fonctions `acompte-rembourser`, `paiements-rattrapage`, `sumup-webhook` (montant
+remboursé), CGV art. 6.4, texte de l'appli (coordonnées, détail de la course), puis tests.
