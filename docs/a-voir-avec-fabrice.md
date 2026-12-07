@@ -41,7 +41,7 @@ Liste préparée avant l'étape des emails. Pour SumUp, la liste détaillée est
 Voir `docs/sumup-avec-fabrice.md` : activer les paiements en ligne, code marchand, clé API à coller
 dans Supabase, puis un essai réel.
 
-## À faire — 8 décembre : remboursement de l'acompte moins 3 %
+## ✅ Fait le 7 décembre : remboursement de l'acompte moins 3 % (seulement si le client annule)
 
 Constat (test du 7/12) : dans SumUp, le remboursement de 1,00 € est refusé, celui de 0,97 € passe.
 SumUp rembourse depuis le solde, qui contient le paiement **moins ses frais** : rendre 100 % est

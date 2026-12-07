@@ -385,6 +385,11 @@ export const telephoneValide = (t: string) => {
   return v.length <= 30 && /^[0-9 +.()-]+$/.test(v) && chiffres >= 10 && chiffres <= 15;
 };
 
+// Retenue sur le remboursement de l'acompte quand le CLIENT annule : 3 % (frais de paiement SumUp),
+// au centime supérieur. Même calcul que la fonction retenue_frais_paiement de la base (migration 27).
+export const retenueFraisPaiement = (montant: number) => Math.ceil((Math.round(montant * 100) * 3) / 100) / 100;
+export const acompteRenduAuClient = (montant: number) => Math.round((montant - retenueFraisPaiement(montant)) * 100) / 100;
+
 // Montant de l'acompte pour un prix (même calcul que la fonction montant_acompte de la base).
 export const montantAcompte = (prixCourse: number) =>
   regles.acomptePourcent > 0 ? Math.max(1, Math.round(prixCourse * regles.acomptePourcent) / 100) : 0;

@@ -54,7 +54,8 @@ type Ctx = {
   annoncer: (texte: string) => void;
   repondre: (id: string, accepter: boolean, motif?: string) => Promise<void>;
   terminer: (id: string) => Promise<void>;
-  annuler: (id: string, frais: number) => Promise<void>;
+  /** parClient : c'est le client qui annule (3 % de frais de paiement retenus sur l'acompte rendu). */
+  annuler: (id: string, frais: number, parClient: boolean) => Promise<void>;
   /** Lien de paiement de l'acompte à envoyer au client. */
   lienAcompte: (id: string) => Promise<string | null>;
   rembourser: (id: string) => Promise<number>;
@@ -136,8 +137,8 @@ export function ChauffeurProvider({ children }: { children: ReactNode }) {
     terminer: async (id) => {
       fusionMission(versMission(await rpcChauffeur('terminer_course', { p_course: id })));
     },
-    annuler: async (id, frais) => {
-      const m = versMission(await rpcChauffeur('annuler_course_chauffeur', { p_course: id, p_frais: frais }));
+    annuler: async (id, frais, parClient) => {
+      const m = versMission(await rpcChauffeur('annuler_course_chauffeur', { p_course: id, p_frais: frais, p_par_client: parClient }));
       fusionMission(m);
       // Acompte : remboursé selon les frais (la base décide) ; en cas d'échec, nouvel essai automatique.
       if (m.acompte_paye_le) {

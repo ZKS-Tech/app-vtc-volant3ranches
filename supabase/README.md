@@ -504,6 +504,19 @@ client prévenait tard et que des frais lui étaient facturés (contraire aux CG
 
 Mise en place : exécuter `20261129000000_annulation_par_fabrice.sql`.
 
+## Remboursement moins 3 % quand le client annule (migration 27)
+
+SumUp rembourse depuis le solde, qui contient le paiement **moins ses frais** : rendre 100 % d'un
+acompte est refusé tant qu'aucun autre argent n'est sur le solde (essai : 1,00 € refusé, 0,97 € accepté).
+- Le **client** annule plus de 24 h avant (lui-même, ou Fabrice qui choisit « Le client annule ») :
+  l'acompte est rendu **moins 3 %**, au centime supérieur (`retenue_frais_paiement`). Écrit dans les
+  CGV (art. 6.4) et affiché au client avant l'envoi de sa demande et avant d'annuler.
+- **Fabrice** refuse ou annule (« J'annule ») : tout est rendu (obligation légale).
+- Paiement en double ou après le délai : rendu en entier.
+
+Mise en place : exécuter `20261130000000_retenue_frais_paiement.sql` (après la migration 26), puis
+redéployer le zip des pages légales (CGV) et installer la nouvelle version de l'appli.
+
 ## Avant l'ouverture aux clients : remise à zéro (une seule fois)
 
 Les essais ont consommé de vrais numéros (BC-…, F-…, AV-…) : les factures réelles doivent

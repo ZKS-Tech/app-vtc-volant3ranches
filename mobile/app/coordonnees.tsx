@@ -108,7 +108,7 @@ export default function Coordonnees() {
           <Note ton="feuille" icone="time-outline">{t('Attente gratuite : {attente}.', { attente })}</Note>
           {regles.acomptePourcent > 0 ? (
             <Note ton="bain" icone="card-outline">
-              {t('Si Fabrice accepte, un acompte de {montant} ({pourcent} %) vous sera demandé, à régler par carte sous {delai}. Il est déduit du prix de la course, et remboursé si Fabrice refuse ou annule.', {
+              {t('Si Fabrice accepte, un acompte de {montant} ({pourcent} %) vous sera demandé, à régler par carte sous {delai}. Il est déduit du prix de la course. Il est remboursé en entier si Fabrice refuse ou annule ; si vous annulez plus de 24 h avant, il vous est rendu moins 3 % de frais de paiement.', {
                 montant: euros(montantAcompte(p.montant)), pourcent: regles.acomptePourcent,
                 delai: regles.acompteDelaiMin >= 60 ? `${regles.acompteDelaiMin / 60} h` : `${regles.acompteDelaiMin} min`,
               })}

@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { dateCourte, duree, estTransfert, euros, fraisAnnulation, heureAffichee, kilometres, lieu, offre, photos } from '../../src/data';
+import { dateCourte, duree, estTransfert, euros, fraisAnnulation, heureAffichee, kilometres, lieu, offre, photos, acompteRenduAuClient } from '../../src/data';
 import { useStore } from '../../src/store';
 import { Couleurs, f, radius, space } from '../../src/theme';
 import { DelaiConfirmation } from '../../src/DelaiConfirmation';
@@ -135,7 +135,7 @@ export default function DetailCourse() {
               {course.acomptePaye && course.acompteMontant ? (
                 <Text style={[type.small, { marginBottom: space.s }]}>
                   {plusDe24h
-                    ? t('L’acompte de {montant} vous sera remboursé sur votre carte.', { montant: euros(course.acompteMontant) })
+                    ? t('{rendu} vous seront remboursés sur votre carte (acompte de {montant} moins 3 % de frais de paiement).', { rendu: euros(acompteRenduAuClient(course.acompteMontant)), montant: euros(course.acompteMontant) })
                     : t('L’acompte de {montant} est conservé et déduit des frais : l’annulation intervient moins de 24 h avant la course (CGV).', { montant: euros(course.acompteMontant) })}
                 </Text>
               ) : null}

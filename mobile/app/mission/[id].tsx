@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { libelleSource, useChauffeur } from '../../src/chauffeur';
 import { DemandeCarte, TrajetLibre, appeler, dansCombien, ecrireEmail, ecrireSms, heureDe, ouvrirGps, useMaintenant } from '../../src/chauffeurUi';
-import { dateCourte, duree, euros, fraisAnnulation, offre } from '../../src/data';
+import { dateCourte, duree, euros, fraisAnnulation, offre, retenueFraisPaiement } from '../../src/data';
 import { Couleurs, f, radius, sansContourWeb, space } from '../../src/theme';
 import { Bouton, Ligne, Note, Segment, Teinture, Titre, teintesDe } from '../../src/ui';
 import { useMessagerie } from '../../src/messagerie';
@@ -187,11 +187,16 @@ export default function Mission() {
             ) : null}
             {acomptePaye > 0 ? (
               <Text style={type.small}>
-                {fraisSaisis <= 0
-                  ? `L'acompte de ${euros(acomptePaye)} sera remboursé au client.`
-                  : fraisSaisis >= acomptePaye
-                  ? `L'acompte de ${euros(acomptePaye)} est conservé et déduit des frais : reste ${euros(fraisSaisis - acomptePaye)} à facturer.`
-                  : `L'acompte de ${euros(acomptePaye)} paie les frais : ${euros(acomptePaye - fraisSaisis)} remboursés au client.`}
+                {(() => {
+                  // Le client annule : au moins 3 % de frais de paiement retenus (CGV 6.4) ; Fabrice annule : tout est rendu.
+                  const retenu = parClient ? Math.min(acomptePaye, Math.max(fraisSaisis, retenueFraisPaiement(acomptePaye))) : 0;
+                  const rendu = Math.round((acomptePaye - retenu) * 100) / 100;
+                  if (retenu <= 0) return `L'acompte de ${euros(acomptePaye)} sera remboursé en entier au client.`;
+                  if (rendu <= 0) return `L'acompte de ${euros(acomptePaye)} est conservé et déduit des frais : reste ${euros(Math.max(0, fraisSaisis - acomptePaye))} à facturer.`;
+                  return fraisSaisis > retenueFraisPaiement(acomptePaye)
+                    ? `L'acompte de ${euros(acomptePaye)} paie les frais : ${euros(rendu)} remboursés au client.`
+                    : `${euros(rendu)} remboursés au client (acompte de ${euros(acomptePaye)} moins 3 % de frais de paiement, CGV).`;
+                })()}
               </Text>
             ) : null}
             <View style={{ flexDirection: 'row', gap: space.s }}>
@@ -199,7 +204,7 @@ export default function Mission() {
               <Bouton
                 titre="Annuler la course"
                 chargement={action === 'annuler'}
-                onPress={() => faire('annuler', async () => { await annuler(m.id, fraisSaisis); setAnnulation(false); })}
+                onPress={() => faire('annuler', async () => { await annuler(m.id, fraisSaisis, parClient); setAnnulation(false); })}
                 style={{ flex: 1.4, backgroundColor: '#B3261E' }}
               />
             </View>

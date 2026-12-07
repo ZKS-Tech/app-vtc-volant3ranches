@@ -116,9 +116,13 @@ L'acompte est **déduit du prix de la course** : seul le reste est payé à l'is
 
 ### 6.4 Remboursement
 L'acompte est **remboursé intégralement** :
-- si le client annule **plus de 24 heures** avant l'heure de prise en charge ;
 - si le chauffeur refuse ou annule la course, quelle qu'en soit la raison ;
 - s'il a été payé deux fois, ou après le délai de paiement.
+
+Si le client annule **plus de 24 heures** avant l'heure de prise en charge, l'acompte lui est
+remboursé **déduction faite de 3 %** de son montant (arrondis au centime supérieur), correspondant
+aux frais du paiement par carte, qui ne sont pas restitués par le prestataire de paiement. Par
+exemple, pour un acompte de 15,00 €, 14,55 € sont remboursés.
 
 Il est **conservé** si le client annule moins de 24 heures avant la prise en charge ; il est alors
 déduit des frais d'annulation (article 9).
