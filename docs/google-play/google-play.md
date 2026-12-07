@@ -85,10 +85,10 @@ site : https://volant3ranches-vtc.fr
 **Graphismes**
 - Icône : `icone-512.png`
 - Image de présentation : `banniere-1024x500.png`
-- Captures d'écran téléphone : **au moins 2** (idéalement 4 à 6), prises sur le téléphone de
-  Fabrice, en mode clair : accueil « Où allez-vous ? », choix de l'heure, prix des offres,
-  demande envoyée / course confirmée, Mes courses, Découvrir (véhicules).
-  ⚠️ Pas de vrai nom ni de vrai numéro de client visible sur les captures.
+- Captures d'écran téléphone : **prêtes** dans `captures/` (7 en français `fr-FR-1…7.jpg`,
+  7 en anglais `en-GB-1…7.jpg`, 1080 × 1920), dans l'ordre : réservation, heure, prix, course
+  confirmée, mes courses, panneau à votre nom, Fabrice. Elles montrent une cliente fictive.
+  Les déposer dans « Captures d'écran pour téléphone » de chaque langue.
 
 **Catégorie** : Voyages et infos locales — **Tags** : Transport, Taxi et VTC
 
