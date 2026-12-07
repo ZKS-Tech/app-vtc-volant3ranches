@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dateCourte, estTransfert, heureAffichee, lieu, majoration, offres } from '../src/data';
+import { dateCourte, dateParis, estTransfert, horsHeureParis, lieu, majoration, offres } from '../src/data';
 import { periode, retourLe, useAnnonces } from '../src/annonces';
 import { dansJours, useStore } from '../src/store';
 import { Couleurs, f, radius, space } from '../src/theme';
@@ -14,12 +14,7 @@ import { ChoixHeure } from '../src/ChoixHeure';
 const jours = Array.from({ length: 60 }, (_, i) => dansJours(i));
 
 // Heure déjà passée (course aujourd'hui) : on ne peut pas réserver dans le passé.
-const estPassee = (jour: Date, heure: string) => {
-  const d = new Date(jour);
-  const [h, m] = heure.split(':').map(Number);
-  d.setHours(h, m, 0, 0);
-  return d.getTime() < Date.now();
-};
+const estPassee = (jour: Date, heure: string) => dateParis(jour, heure).getTime() < Date.now();
 
 export default function Trajet() {
   const { c, type, s } = useTheme(creerStyles);
@@ -70,6 +65,9 @@ export default function Trajet() {
 
         <Titre>{t('Heure de prise en charge')}</Titre>
         <ChoixHeure heure={b.heure} onChange={(heure) => maj({ heure })} jour={b.jour} />
+        {horsHeureParis() ? (
+          <Text style={[type.small, { marginTop: space.s, textAlign: 'center' }]}>{t('Heure de France (Paris), où a lieu la course.')}</Text>
+        ) : null}
         {passee ? (
           <View style={{ marginTop: space.m }}>
             <Note ton="erreur" icone="time-outline">{t('Cette heure est déjà passée : choisissez une heure plus tard.')}</Note>

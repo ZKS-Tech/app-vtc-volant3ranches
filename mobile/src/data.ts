@@ -192,6 +192,38 @@ export function appliquerTarifs(t: TarifsServeur) {
   if (t.joursFeries.length) joursFeries.splice(0, joursFeries.length, ...t.joursFeries);
 }
 
+// ——— Heure de Paris ———
+// Toutes les courses ont lieu en France : dates et heures sont toujours en heure de Paris, même sur
+// un téléphone réglé sur un autre fuseau (client anglais qui réserve depuis Londres, par exemple).
+// Calcul sans Intl (pas toujours complet sur Android) : heure d'Europe centrale, UTC+1 en hiver,
+// UTC+2 du dernier dimanche de mars (1 h UTC) au dernier dimanche d'octobre (1 h UTC).
+const dernierDimanche = (annee: number, mois: number) => {
+  const d = new Date(Date.UTC(annee, mois + 1, 0, 1)); // dernier jour du mois, 1 h UTC
+  d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+  return d.getTime();
+};
+const decalageParis = (instant: number) => {
+  const a = new Date(instant).getUTCFullYear();
+  return (instant >= dernierDimanche(a, 2) && instant < dernierDimanche(a, 9) ? 2 : 1) * 3600000;
+};
+/** Composantes de l'heure de Paris d'un instant. */
+export const partiesParis = (d: Date) => {
+  const x = new Date(d.getTime() + decalageParis(d.getTime()));
+  return { annee: x.getUTCFullYear(), mois: x.getUTCMonth(), jour: x.getUTCDate(), heures: x.getUTCHours(), minutes: x.getUTCMinutes() };
+};
+/** Instant d'un jour du calendrier (date locale, seuls année, mois et jour comptent) à une heure de Paris. */
+export function dateParis(jour: Date, heure: string): Date {
+  const [h, m] = heure.split(':').map(Number);
+  const mur = Date.UTC(jour.getFullYear(), jour.getMonth(), jour.getDate(), h, m);
+  return new Date(mur - decalageParis(mur - decalageParis(mur)));
+}
+/** Jour du calendrier (minuit local) d'un instant, vu de Paris : pour l'afficher ou le comparer aux jours proposés. */
+export const jourParis = (d: Date) => { const p = partiesParis(d); return new Date(p.annee, p.mois, p.jour); };
+/** « 14:30 » : heure de Paris d'un instant. */
+export const heureParis = (d: Date) => { const p = partiesParis(d); return `${String(p.heures).padStart(2, '0')}:${String(p.minutes).padStart(2, '0')}`; };
+/** Vrai si le téléphone n'est pas à l'heure de Paris en ce moment (on le signale au client). */
+export const horsHeureParis = () => -new Date().getTimezoneOffset() * 60000 !== decalageParis(Date.now());
+
 export const isoJour = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 

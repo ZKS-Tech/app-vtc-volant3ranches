@@ -59,11 +59,11 @@ export default function Envoyee() {
         </Text>
         <Text style={[type.body, { color: texte, fontSize: 18, lineHeight: 25 }]}>
           {refusee
-            ? t('Fabrice ne peut pas assurer cette course du {date} à {heure}. Rien ne vous sera facturé.', { date: dateCourte(course.date), heure: heureAffichee(course.heure) })
+            ? t('Fabrice ne peut pas assurer cette course du {date} à {heure}. Rien ne vous sera facturé.', { date: dateCourte(course.jour), heure: heureAffichee(course.heure) })
             : expiree
             ? t("L'acompte n'a pas été réglé à temps : la course n'est pas réservée et rien ne vous a été facturé.")
             : fonce
-            ? t('Fabrice sera là {date} à {heure}. Vous recevrez un rappel la veille.', { date: dateCourte(course.date), heure: heureAffichee(course.heure) })
+            ? t('Fabrice sera là {date} à {heure}. Vous recevrez un rappel la veille.', { date: dateCourte(course.jour), heure: heureAffichee(course.heure) })
             : acompte
             ? t('Il a accepté votre demande. Réglez l’acompte pour confirmer la réservation.')
             : t('Fabrice vous répond sous 30 minutes. Vous serez prévenu par notification.')}
@@ -100,7 +100,7 @@ export default function Envoyee() {
         />
         <View style={[s.recap, { borderColor: fonce ? 'rgba(255,255,255,0.22)' : c.bain2 }]}>
           <Text style={[s.date, { color: texte }]}>
-            {dateCourte(course.date)} · {heureAffichee(course.heure)}
+            {dateCourte(course.jour)} · {heureAffichee(course.heure)}
           </Text>
           <View style={{ marginVertical: space.l }}>
             <Itineraire departId={course.departId} arriveeId={course.arriveeId} couleur={texte} couleur2={texte2} />

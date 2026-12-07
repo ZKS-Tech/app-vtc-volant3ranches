@@ -5,6 +5,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import type { Course } from './store';
+import { partiesParis } from './data';
 import { f, space } from './theme';
 import { Bouton, appelerFabrice } from './ui';
 import { useTheme } from './useTheme';
@@ -17,7 +18,7 @@ const DELAI_MIN = 30;
 const TAILLE = 76, EPAISSEUR = 7, R = (TAILLE - EPAISSEUR) / 2, CIRC = 2 * Math.PI * R;
 const AnimatedCircle = Reanimated.createAnimatedComponent(Circle);
 
-const heure = (d: Date) => `${d.getHours()}${L('h', ':')}${String(d.getMinutes()).padStart(2, '0')}`;
+const heure = (d: Date) => { const p = partiesParis(d); return `${p.heures}${L('h', ':')}${String(p.minutes).padStart(2, '0')}`; };
 
 export function DelaiConfirmation({ course }: { course: Course }) {
   const { c, type } = useTheme();

@@ -36,7 +36,7 @@ export default function DetailCourse() {
       <View style={[s.entete, { backgroundColor: tt.fond }, estFermee(course.statut) && { borderWidth: 1, borderColor: c.trait }]}>
         <Text style={[type.label, { color: tt.texte2 }]}>{tt.libelle}</Text>
         <Text style={[s.date, { color: tt.texte }]}>
-          {dateCourte(course.date)} · {heureAffichee(course.heure)}
+          {dateCourte(course.jour)} · {heureAffichee(course.heure)}
         </Text>
         <View style={{ marginVertical: space.l }}>
           <Itineraire departId={course.departId} arriveeId={course.arriveeId} couleur={tt.texte} couleur2={tt.texte2} grand />

@@ -1,6 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
-import { Lieu, OffreId, appliquerTarifs, euros, lieu, trajet } from './data';
+import { Lieu, OffreId, appliquerTarifs, dateParis, euros, lieu, trajet } from './data';
 import {
   Fiche, LigneCourse, ajouterFerie, chargerEspaceChauffeur, chargerTarifs, ecouterEspaceChauffeur, enregistrerFiche,
   majTable, retirerFerie, rpcChauffeur,
@@ -172,8 +172,7 @@ export function ChauffeurProvider({ children }: { children: ReactNode }) {
       const s = saisie;
       if (!s.departId || !s.arriveeId) throw new Error('Choisissez le départ et l’arrivée');
       if (!s.ficheId && s.nom.trim().length < 2) throw new Error('Indiquez le nom du client');
-      const [h, mi] = s.heure.split(':').map(Number);
-      const d = new Date(s.jour); d.setHours(h, mi, 0, 0);
+      const d = dateParis(s.jour, s.heure);
       const t = trajet(lieu(s.departId), lieu(s.arriveeId));
       const ajuste = s.prixAjuste.trim() ? Number(s.prixAjuste.replace(',', '.')) : null;
       if (ajuste !== null && !(ajuste > 0)) throw new Error('Le prix ajusté doit être un montant positif');

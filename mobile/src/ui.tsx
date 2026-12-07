@@ -5,7 +5,7 @@ import {
   ActivityIndicator, Linking, Pressable, StyleSheet, Text, TextInput, TextInputProps, View,
   ViewStyle,
 } from 'react-native';
-import { contact, dateCourte, euros, heureAffichee, lieu, offre } from './data';
+import { contact, dateCourte, euros, heureAffichee, lieu, offre, partiesParis } from './data';
 import type { Course, Statut } from './store';
 import { Couleurs, f, radius, sansContourWeb, space } from './theme';
 import { useTheme } from './useTheme';
@@ -151,7 +151,8 @@ export const teintesDe = (c: Couleurs): Record<Statut, { fond: string; texte: st
 
 // Course qui n'aura pas lieu (affichée barrée, sans barre de teinture).
 export const estFermee = (s: Statut) => s === 'annulee' || s === 'refusee' || s === 'expiree';
-export const heureCourte = (d: Date) => `${d.getHours()}${L('h', ':')}${String(d.getMinutes()).padStart(2, '0')}`;
+// Heure de Paris d'un instant (délai de l'acompte…), « 14h05 » ou « 14:05 ».
+export const heureCourte = (d: Date) => { const p = partiesParis(d); return `${p.heures}${L('h', ':')}${String(p.minutes).padStart(2, '0')}`; };
 
 const bainsDe = (c: Couleurs) => [
   { titre: t('Envoyée'), couleur: c.bain3 },
@@ -232,7 +233,7 @@ export function CarteCourse({ course, onPress }: { course: Course; onPress?: () 
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${tt.libelle}, ${dateCourte(course.date)} ${t('à')} ${course.heure}, ${t(lieu(course.departId).nom)} ${t('vers')} ${t(lieu(course.arriveeId).nom)}`}
+      accessibilityLabel={`${tt.libelle}, ${dateCourte(course.jour)} ${t('à')} ${course.heure}, ${t(lieu(course.departId).nom)} ${t('vers')} ${t(lieu(course.arriveeId).nom)}`}
       style={({ pressed }) => [
         s.carteCourse,
         { backgroundColor: tt.fond },
@@ -242,7 +243,7 @@ export function CarteCourse({ course, onPress }: { course: Course; onPress?: () 
     >
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
         <Text style={{ fontFamily: f.display, fontSize: 26, color: tt.texte, textDecorationLine: estFermee(course.statut) ? 'line-through' : 'none' }}>
-          {dateCourte(course.date)} · {heureAffichee(course.heure)}
+          {dateCourte(course.jour)} · {heureAffichee(course.heure)}
         </Text>
         <Text style={{ fontFamily: f.displayMedium, fontSize: 20, color: tt.texte }}>{euros(course.montant)}</Text>
       </View>

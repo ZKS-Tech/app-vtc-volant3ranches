@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { heureAffichee, regles } from './data';
+import { heureAffichee, jourParis, partiesParis, regles } from './data';
 import { t } from './i18n';
 import { Couleurs, f, radius, space } from './theme';
 import { useTheme } from './useTheme';
@@ -25,10 +25,10 @@ export function ChoixHeure({ heure, onChange, jour, pas = 15, passeAutorise = fa
 }) {
   const { c, type, s } = useTheme(creerStyles);
   const [h, m] = heure.split(':').map(Number);
-  const maintenant = new Date();
-  const aujourdhui = !passeAutorise && !!jour && jour.toDateString() === maintenant.toDateString();
-  const heurePassee = (x: number) => aujourdhui && x < maintenant.getHours();
-  const minutePassee = (x: number, mn: number) => aujourdhui && x * 60 + mn < maintenant.getHours() * 60 + maintenant.getMinutes();
+  const maintenant = partiesParis(new Date()); // heure de Paris
+  const aujourdhui = !passeAutorise && !!jour && jour.toDateString() === jourParis(new Date()).toDateString();
+  const heurePassee = (x: number) => aujourdhui && x < maintenant.heures;
+  const minutePassee = (x: number, mn: number) => aujourdhui && x * 60 + mn < maintenant.heures * 60 + maintenant.minutes;
   const nuit = (x: number) => x >= regles.nuitDebut || x < regles.nuitFin;
   const minutes = Array.from({ length: 60 / pas }, (_, i) => i * pas);
 

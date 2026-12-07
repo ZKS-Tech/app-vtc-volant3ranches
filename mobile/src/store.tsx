@@ -4,7 +4,7 @@ import { langueClient, useLangue } from './i18n';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { OffreId, appliquerTarifs, lieu, trajet } from './data';
+import { OffreId, appliquerTarifs, dateParis, jourParis, lieu, trajet } from './data';
 import {
   annulerCourse, chargerTarifs, lienAcompte, rembourserTout,
   Profil, reinitialiserMotDePasse as reinitialiserServeur, connecterClient as connecterClientServeur, creerCompte as creerCompteServeur, majProfil as majProfilServeur, monProfil, sessionActuelle, connexionInvite, creerDemande, deconnexion, supprimerCompte as supprimerCompteServeur, ecouterMesCourses,
@@ -17,8 +17,9 @@ export type Course = {
   id: string;
   departId: string;
   arriveeId: string;
-  date: Date; // jour + heure
-  heure: string;
+  date: Date; // instant de la prise en charge
+  jour: Date; // jour du calendrier en France (pour l'affichage)
+  heure: string; // heure de Paris, « 14:30 »
   allerRetour: boolean;
   passagers: number;
   bagages: number;
@@ -53,22 +54,15 @@ export type Brouillon = {
   cgv: boolean;
 };
 
-const aujourdhui = () => {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d;
-};
+// Aujourd'hui en France (jour du calendrier) : les jours proposés à la réservation partent de là.
+const aujourdhui = () => jourParis(new Date());
 const dansJours = (n: number) => {
   const d = aujourdhui();
   d.setDate(d.getDate() + n);
   return d;
 };
-const avecHeure = (jour: Date, heure: string) => {
-  const d = new Date(jour);
-  const [h, m] = heure.split(':').map(Number);
-  d.setHours(h, m, 0, 0);
-  return d;
-};
+// Jour et heure choisis : toujours en heure de Paris, quel que soit le fuseau du téléphone.
+const avecHeure = dateParis;
 
 const brouillonVide = (): Brouillon => ({
   jour: dansJours(1),

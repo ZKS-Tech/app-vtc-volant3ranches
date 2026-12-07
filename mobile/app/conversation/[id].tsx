@@ -42,7 +42,7 @@ export default function Conversation() {
   const telephone = cote === 'chauffeur' ? mission?.telephone : undefined;
   const sousTitre = mission
     ? `${dateCourte(mission.date)} · ${mission.depart_libelle} → ${mission.arrivee_libelle}`
-    : course ? `${dateCourte(course.date)} · ${lieu(course.departId).nom} → ${lieu(course.arriveeId).nom}` : '';
+    : course ? `${dateCourte(course.jour)} · ${lieu(course.departId).nom} → ${lieu(course.arriveeId).nom}` : '';
 
   const messages = messagesDe(id);
   const aLire = nonLus(id);

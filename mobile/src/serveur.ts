@@ -3,7 +3,7 @@ import { createClient, RealtimeChannel, SupabaseClient } from '@supabase/supabas
 import { Platform } from 'react-native';
 import { jetonCaptcha } from './Captcha';
 import { stockageSession } from './stockageSession';
-import { TarifsServeur, enregistrerLieu, lieu, lieux } from './data';
+import { TarifsServeur, enregistrerLieu, heureParis, jourParis, lieu, lieux } from './data';
 import type { Brouillon, Course, Statut } from './store';
 
 // Connexion à Supabase. Adresse du projet et clé publique dans mobile/.env (variables EXPO_PUBLIC_…).
@@ -79,8 +79,8 @@ export type Fiche = {
   numero_client?: number | null; entreprise?: string | null; adresse?: string | null; code_postal?: string | null; ville?: string | null;
 };
 
-const deux = (n: number) => String(n).padStart(2, '0');
 export function versCourse(l: LigneCourse): Course | null {
+  if (!l?.id || !l.date_heure) return null; // suppression ou ligne incomplète reçue en temps réel
   // Départ et arrivée : raccourcis connus, ou adresses enregistrées dans le registre des lieux.
   const enregistrer = (cote: 'depart' | 'arrivee') => {
     const ref = l[`${cote}_ref`] ?? `srv:${l.id}:${cote}`;
@@ -99,7 +99,8 @@ export function versCourse(l: LigneCourse): Course | null {
     departId: enregistrer('depart'),
     arriveeId: enregistrer('arrivee'),
     date,
-    heure: `${deux(date.getHours())}:${deux(date.getMinutes())}`,
+    jour: jourParis(date),
+    heure: heureParis(date),
     allerRetour: l.aller_retour,
     passagers: l.passagers,
     bagages: l.bagages,
