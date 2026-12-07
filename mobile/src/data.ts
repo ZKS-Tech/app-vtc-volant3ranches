@@ -8,9 +8,12 @@ export const contact = {
   email: 'contact@volant3ranches-vtc.fr',
   instagram: 'https://www.instagram.com/volant3ranches/',
   site: 'https://volant3ranches-vtc.fr',
+  // CGV, confidentialité, suppression de compte, mentions légales : hébergées à part (Cloudflare Pages,
+  // dossier pages-legales/), le site vitrine ne pouvant pas être modifié.
+  pages: 'https://volant3ranches-vtc.pages.dev',
   adresse: '11 chemin de la Baissade, 81220 Viterbe',
   zone: 'Basé à Viterbe (81) : Toulouse, Albi, Castres, Carcassonne et toute la France.',
-  societe: 'Volant3ranches, SASU, SIRET 932 513 443',
+  societe: 'Volant3ranches, SASU, SIREN 932 513 443',
 };
 
 export const photos = {

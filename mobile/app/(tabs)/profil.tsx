@@ -159,9 +159,9 @@ export default function Profil() {
 
       <Titre>{t('Informations')}</Titre>
       <View style={s.bloc}>
-        <Lien titre={t('Conditions générales de vente')} url={`${contact.site}/conditions-generales-de-vente/`} />
-        <Lien titre={t('Politique de confidentialité')} url={`${contact.site}/politique-de-confidentialite/`} trait />
-        <Lien titre={t('Mentions légales')} url={`${contact.site}/mentions-legales/`} trait />
+        <Lien titre={t('Conditions générales de vente')} url={`${contact.pages}/conditions-generales-de-vente/`} />
+        <Lien titre={t('Politique de confidentialité')} url={`${contact.pages}/politique-de-confidentialite/`} trait />
+        <Lien titre={t('Mentions légales')} url={`${contact.pages}/mentions-legales/`} trait />
       </View>
 
       <Text style={[type.small, { marginTop: space.xl }]}>Volant3ranches · {t('version')} {Constants.expoConfig?.version ?? ''}</Text>

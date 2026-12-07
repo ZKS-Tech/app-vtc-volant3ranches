@@ -123,7 +123,7 @@ export default function Coordonnees() {
           <Text style={[type.body, { flex: 1 }]}>{t("J'accepte les conditions générales de vente")}</Text>
           <Switch value={b.cgv} onValueChange={(v) => maj({ cgv: v })} {...couleursSwitch(c)} />
         </Pressable>
-        <Pressable onPress={() => Linking.openURL(`${contact.site}/conditions-generales-de-vente/`)} accessibilityRole="link" hitSlop={8} style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
+        <Pressable onPress={() => Linking.openURL(`${contact.pages}/conditions-generales-de-vente/`)} accessibilityRole="link" hitSlop={8} style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
           <Text style={[type.small, { color: c.accent, textDecorationLine: 'underline' }]}>{t('Lire les conditions générales de vente')}</Text>
         </Pressable>
         {tente && !b.cgv ? <Text style={[type.small, { color: c.erreur }]}>{t('Acceptez les CGV pour envoyer la demande.')}</Text> : null}
