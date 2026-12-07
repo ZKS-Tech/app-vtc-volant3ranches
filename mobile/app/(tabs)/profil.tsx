@@ -49,9 +49,10 @@ function BlocCompte() {
           <Text style={[type.h2, { marginTop: 4 }]}>{compte.nom || t('Mon compte')}</Text>
           <Text style={type.small}>{compte.email}{compte.telephone ? ` · ${compte.telephone}` : ''}</Text>
           <Text style={[type.small, { marginTop: space.s, marginBottom: space.l }]}>{t('Vos coordonnées sont préremplies à chaque réservation.')}</Text>
+          {erreur ? <View style={{ marginBottom: space.m }}><Note ton="erreur">{erreur}</Note></View> : null}
           <Bouton titre={t('Modifier mes coordonnées')} variante="contour" icone="create-outline" onPress={() => { setF({ nom: compte.nom ?? '', telephone: compte.telephone ?? '' }); setEdition(true); }} />
           <Bouton titre={t('Se déconnecter')} variante="texte" icone="log-out-outline" chargement={etat === 'sortie'} style={{ marginTop: space.xs }}
-            onPress={async () => { setEtat('sortie'); try { await deconnecterClient(); } finally { setEtat(null); } }} />
+            onPress={async () => { setEtat('sortie'); setErreur(''); try { await deconnecterClient(); } catch (e) { setErreur(traduireErreur(e instanceof Error ? e.message : String(e))); } finally { setEtat(null); } }} />
         </>
       )}
     </View>

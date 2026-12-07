@@ -116,6 +116,7 @@ export function versCourse(l: LigneCourse): Course | null {
     acompteMontant: l.acompte_montant != null ? Number(l.acompte_montant) : undefined,
     acompteLimite: l.acompte_limite ? new Date(l.acompte_limite) : undefined,
     acomptePaye: !!l.acompte_paye_le,
+    fraisAnnulation: l.frais_annulation != null ? Number(l.frais_annulation) : undefined,
   };
 }
 
@@ -487,7 +488,8 @@ const messageAuth = (m?: string) =>
   !m ? 'Opération impossible pour le moment'
   : /invalid login credentials/i.test(m) ? 'Email ou mot de passe incorrect'
   : /already (been )?registered|already exists|email_exists/i.test(m) ? 'Un compte existe déjà avec cet email : connectez-vous.'
-  : /password should be at least|weak/i.test(m) ? 'Mot de passe trop court (8 caractères au moins).'
+  : /password should be at least/i.test(m) ? 'Mot de passe trop court (8 caractères au moins).'
+  : /weak|pwned|should contain/i.test(m) ? 'Mot de passe trop simple : 8 caractères au moins, avec des lettres et des chiffres, et pas un mot de passe courant.'
   : /email.*invalid|invalid.*email/i.test(m) ? 'Adresse email invalide.'
   : /rate limit|too many/i.test(m) ? 'Trop de tentatives, réessayez dans quelques minutes.'
   : /not confirmed/i.test(m) ? 'Email pas encore confirmé : ouvrez le lien reçu par email.'

@@ -3,12 +3,12 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Mission, Source, useChauffeur } from './chauffeur';
-import { dateCourte, emailValide, euros, montantAcompte, offre, regles } from './data';
+import { dateCourte, emailValide, euros, montantAcompte, offre, regles, partiesParis } from './data';
 import { Couleurs, f, radius, space } from './theme';
 import { Bouton, IconName, teintesDe } from './ui';
 import { useTheme } from './useTheme';
 
-export const heureDe = (d: Date) => `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`;
+export const heureDe = (d: Date) => { const p = partiesParis(d); return `${p.heures}h${String(p.minutes).padStart(2, '0')}`; }; // heure de Paris
 export const iconeSource: Record<Source, IconName> = { appli: 'phone-portrait-outline', telephone: 'call-outline', email: 'mail-outline', autre: 'create-outline' };
 
 // Coordonnées saisies par les clients : on ne garde que des caractères sûrs avant d'ouvrir le

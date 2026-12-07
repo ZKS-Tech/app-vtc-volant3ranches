@@ -11,13 +11,14 @@ import { ListeDocuments, useDocumentsCourse } from '../../src/Documents';
 import { useMessagerie } from '../../src/messagerie';
 import { useTheme } from '../../src/useTheme';
 import { Bouton, Itineraire, Ligne, Note, Teinture, Titre, appelerFabrice, estFermee, teintesDe } from '../../src/ui';
-import { t, pluriel } from '../../src/i18n';
+import { t, pluriel, traduireErreur } from '../../src/i18n';
 
 export default function DetailCourse() {
   const { c, type, s } = useTheme(creerStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { courses, annuler: annulerCourse } = useStore();
   const [annuler, setAnnuler] = useState(false);
+  const [envoi, setEnvoi] = useState<'' | 'encours' | string>(''); // '' repos, 'encours', sinon message d'erreur
   const { nonLus } = useMessagerie();
   const course = courses.find((x) => x.id === id);
   const { docs } = useDocumentsCourse(id, !!course);
@@ -76,7 +77,7 @@ export default function DetailCourse() {
       {active ? <Bouton titre={t('Appeler Fabrice')} variante="contour" icone="call-outline" onPress={appelerFabrice} style={{ marginTop: space.m }} /> : null}
       {active ? (
         <Bouton
-          titre={nonLus(course.id) ? `Messages · ${pluriel(nonLus(course.id), ['nouveau', 'nouveaux'], ['new', 'new'])}` : t('Écrire à Fabrice')}
+          titre={nonLus(course.id) ? `${t('Messages')} · ${pluriel(nonLus(course.id), ['nouveau', 'nouveaux'], ['new', 'new'])}` : t('Écrire à Fabrice')}
           variante={nonLus(course.id) ? 'plein' : 'contour'}
           icone="chatbubbles-outline"
           onPress={() => router.push(`/conversation/${course.id}`)}
@@ -113,6 +114,18 @@ export default function DetailCourse() {
         <Image source={o.photo} style={s.vehicule} contentFit="cover" />
       </View>
 
+      {course.statut === 'annulee' ? (
+        <Text style={[type.small, { marginTop: space.l }]}>
+          {course.fraisAnnulation
+            ? t('Frais d’annulation : {montant}.', { montant: euros(course.fraisAnnulation) })
+            : t('Annulée sans frais.')}
+          {course.acomptePaye && course.acompteMontant
+            ? ' ' + (course.fraisAnnulation && course.fraisAnnulation > 0
+              ? t('L’acompte en est déduit ; ce qui dépasse les frais vous est remboursé.')
+              : t('L’acompte vous est remboursé sur votre carte (quelques jours selon votre banque).'))
+            : ''}
+        </Text>
+      ) : null}
       {active ? (
         <View style={{ marginTop: space.xxl }}>
           {annuler ? (
@@ -123,18 +136,31 @@ export default function DetailCourse() {
                 <Text style={[type.small, { marginBottom: space.s }]}>
                   {plusDe24h
                     ? t('L’acompte de {montant} vous sera remboursé sur votre carte.', { montant: euros(course.acompteMontant) })
-                    : t('L’acompte de {montant} est conservé : l’annulation intervient moins de 24 h avant la course (CGV).', { montant: euros(course.acompteMontant) })}
+                    : t('L’acompte de {montant} est conservé et déduit des frais : l’annulation intervient moins de 24 h avant la course (CGV).', { montant: euros(course.acompteMontant) })}
                 </Text>
               ) : null}
               {frais.taux > 0 ? (
                 <Text style={[type.body, { fontWeight: '700', color: c.erreur, marginBottom: space.s }]}>
                   {t('Frais :')} {euros(course.montant * frais.taux)}
+                  {course.acomptePaye && course.acompteMontant && !plusDe24h
+                    ? ` · ${t('reste {montant} à régler', { montant: euros(Math.max(0, course.montant * frais.taux - course.acompteMontant)) })}`
+                    : ''}
                 </Text>
               ) : null}
               <View style={{ flexDirection: 'row', gap: space.s, marginTop: space.s }}>
                 <Bouton titre={t('Garder')} variante="contour" onPress={() => setAnnuler(false)} style={{ flex: 1 }} />
-                <Bouton titre={t('Annuler la course')} onPress={() => { annulerCourse(course.id).catch(() => {}); setAnnuler(false); }} style={{ flex: 1.4, backgroundColor: '#B3261E' }} />
+                <Bouton titre={t('Annuler la course')} chargement={envoi === 'encours'}
+                  onPress={() => {
+                    setEnvoi('encours');
+                    annulerCourse(course.id)
+                      .then(() => { setEnvoi(''); setAnnuler(false); })
+                      .catch((e) => setEnvoi(traduireErreur(e instanceof Error ? e.message : String(e))));
+                  }}
+                  style={{ flex: 1.4, backgroundColor: '#B3261E' }} />
               </View>
+              {envoi && envoi !== 'encours' ? (
+                <Text style={[type.small, { color: c.erreur, marginTop: space.s }]}>{t('Annulation impossible : {raison}', { raison: envoi })}</Text>
+              ) : null}
             </View>
           ) : (
             <Bouton titre={t('Annuler la course')} variante="texte" onPress={() => setAnnuler(true)} />

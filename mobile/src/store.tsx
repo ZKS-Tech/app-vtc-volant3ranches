@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { activerNotifications, oublierTelephone } from './notifications';
 import { evenement, oublierIdentifiant } from './stats';
 import { langueClient, useLangue } from './i18n';
@@ -35,6 +36,7 @@ export type Course = {
   acompteMontant?: number; // acompte demandé quand Fabrice accepte (10 % par défaut)
   acompteLimite?: Date; // à régler avant cette heure, sinon la demande expire
   acomptePaye?: boolean;
+  fraisAnnulation?: number; // course annulée : frais retenus (0 = sans frais)
 };
 
 export type Brouillon = {
@@ -94,8 +96,6 @@ type Store = {
   // Espace chauffeur : rôle du compte connecté.
   role: 'client' | 'chauffeur';
   deconnecterChauffeur: () => Promise<void>;
-  prefs: { push: boolean; sms: boolean; email: boolean; stats: boolean };
-  setPrefs: (p: Partial<Store['prefs']>) => void;
   apparence: Apparence;
   setApparence: (a: Apparence) => void;
   // Compte client : null = invité (compte anonyme du téléphone).
@@ -126,8 +126,12 @@ const Ctx = createContext<Store | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [brouillon, setBrouillon] = useState<Brouillon>(brouillonVide);
   const [courses, setCourses] = useState<Course[]>([]);
-  const [prefs, setP] = useState({ push: true, sms: true, email: true, stats: false });
-  const [apparence, setApparence] = useState<Apparence>('auto');
+  const [apparence, setApparenceEtat] = useState<Apparence>('auto');
+  // Apparence gardée d'un lancement à l'autre (réglage de confort, pas une donnée personnelle).
+  useEffect(() => {
+    AsyncStorage.getItem('apparence').then((a) => { if (a === 'clair' || a === 'sombre') setApparenceEtat(a); }).catch(() => {});
+  }, []);
+  const setApparence = (a: Apparence) => { setApparenceEtat(a); AsyncStorage.setItem('apparence', a).catch(() => {}); };
   const [serveur, setServeur] = useState<EtatServeur>({ etat: supabase ? 'connexion' : 'non-configure' });
   const [tarifsVersion, setTarifsVersion] = useState(0);
   const [role, setRole] = useState<'client' | 'chauffeur'>('client');
@@ -241,7 +245,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       payerAcompte: async (id) => {
         const r = await lienAcompte(id);
-        if (r.deja_paye) return null;
+        if (r.deja_paye) { await rafraichirClient().catch(() => {}); return null; } // payé entre-temps : affiche « confirmée »
         return r.url ?? null;
       },
       annuler: async (id) => {
@@ -328,12 +332,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setBrouillon((b) => ({ ...b, nom, telephone }));
         await chargerProfil();
       },
-      prefs,
-      setPrefs: (p) => setP((x) => ({ ...x, ...p })),
       apparence,
       setApparence,
     }),
-    [brouillon, courses, prefs, apparence, serveur, tarifsVersion, role, compte, cleSession],
+    [brouillon, courses, apparence, serveur, tarifsVersion, role, compte, cleSession],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

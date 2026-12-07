@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { contact, dateCourte, emailValide, euros, heureAffichee, lieu, offre, prix, telephoneValide, trajet } from '../src/data';
+import { contact, dateCourte, emailValide, euros, heureAffichee, lieu, montantAcompte, offre, prix, regles, telephoneValide, trajet } from '../src/data';
 import { useStore } from '../src/store';
 import { Couleurs, radius, space } from '../src/theme';
 import { EcranAvecClavier } from '../src/Clavier';
@@ -106,6 +106,14 @@ export default function Coordonnees() {
 
         <View style={{ gap: space.s, marginTop: space.l }}>
           <Note ton="feuille" icone="time-outline">{t('Attente gratuite : {attente}.', { attente })}</Note>
+          {regles.acomptePourcent > 0 ? (
+            <Note ton="bain" icone="card-outline">
+              {t('Si Fabrice accepte, un acompte de {montant} ({pourcent} %) vous sera demandé, à régler par carte sous {delai}. Il est déduit du prix de la course, et remboursé si Fabrice refuse ou annule.', {
+                montant: euros(montantAcompte(p.montant)), pourcent: regles.acomptePourcent,
+                delai: regles.acompteDelaiMin >= 60 ? `${regles.acompteDelaiMin / 60} h` : `${regles.acompteDelaiMin} min`,
+              })}
+            </Note>
+          ) : null}
           <Note ton="bain" icone="calendar-outline">
             {t("Annulation gratuite jusqu'à 24 h avant. Entre 24 h et 12 h : 50 %. Moins de 12 h : 100 %.")}
           </Note>

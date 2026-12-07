@@ -108,12 +108,12 @@ export default function Compte() {
         <ScrollView contentContainerStyle={{ padding: space.l, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
           <Text style={[type.h2, { marginBottom: space.s }]}>{t('Mot de passe oublié')}</Text>
           <Text style={[type.small, { marginBottom: space.l }]}>
-            {oubli === 'email' ? t('Indiquez l’email de votre compte : vous allez recevoir un code à 6 chiffres.') : t('Si un compte existe avec {email}, un code vient d’y être envoyé. Il est valable 15 minutes ; pensez à regarder dans les spams.', { email: f.email.trim() })}
+            {oubli === 'email' ? t('Indiquez l’email de votre compte : vous allez recevoir un code par email.') : t('Si un compte existe avec {email}, un code vient d’y être envoyé. Il est valable 15 minutes ; pensez à regarder dans les spams.', { email: f.email.trim() })}
           </Text>
           <Champ libelle={t('Email')} maxLength={254} value={f.email} onChangeText={(v) => maj({ email: v })} keyboardType="email-address" autoCapitalize="none" autoComplete="email" editable={oubli === 'email'} />
           {oubli === 'code' ? (
             <>
-              <Champ libelle={t('Code reçu par email')} value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 8))} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" placeholder="123456" />
+              <Champ libelle={t('Code reçu par email')} value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 8))} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" placeholder="12345678" />
               <Champ libelle={t('Nouveau mot de passe')} value={f.motDePasse} onChangeText={(v) => maj({ motDePasse: v })} secureTextEntry autoComplete="new-password" textContentType="newPassword" placeholder={t('8 caractères au moins')} />
             </>
           ) : null}

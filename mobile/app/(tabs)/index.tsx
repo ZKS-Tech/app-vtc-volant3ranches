@@ -23,7 +23,7 @@ export default function Accueil() {
   const depart = brouillon.departId ? lieu(brouillon.departId) : undefined;
   const arrivee = brouillon.arriveeId ? lieu(brouillon.arriveeId) : undefined;
   const prochaine = courses
-    .filter((x) => (x.statut === 'confirmee' || x.statut === 'envoyee') && x.date > new Date())
+    .filter((x) => (x.statut === 'confirmee' || x.statut === 'envoyee' || x.statut === 'acompte_attendu') && x.date > new Date())
     .sort((a, b) => +a.date - +b.date)[0];
 
   const choisirRaccourci = (l: Lieu) => {

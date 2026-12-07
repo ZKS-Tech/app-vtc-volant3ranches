@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Reanimated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 import { CuveIndigo } from '../src/CuveIndigo';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dateCourte, euros, heureAffichee, itineraireEnCache, lieu, offre } from '../src/data';
+import { dateCourte, euros, heureAffichee, itineraireEnCache, lieu, offre, regles } from '../src/data';
 import { useStore } from '../src/store';
 import { Couleurs, f, radius, space } from '../src/theme';
 import { CartePlan } from '../src/CartePlan';
@@ -24,7 +24,8 @@ export default function Envoyee() {
   const refusee = course?.statut === 'refusee';
   const acompte = course?.statut === 'acompte_attendu';
   const expiree = course?.statut === 'expiree';
-  const ferme = refusee || expiree;
+  const annulee = course?.statut === 'annulee';
+  const ferme = refusee || expiree || annulee;
   // Le texte change de couleur quand l'encre a recouvert la moitié de l'écran (signal de la cuve).
   // Filet de sécurité si le rendu 3D n'est pas disponible : bascule après 1,6 s.
   const [fonce, setFonce] = useState(confirmee);
@@ -49,24 +50,26 @@ export default function Envoyee() {
       <ScrollView contentContainerStyle={{ padding: space.l, paddingTop: insets.top + space.xxl, paddingBottom: insets.bottom + space.xl }}>
         {ferme ? (
           <View style={[s.pastille, { backgroundColor: c.erreurFond }]}>
-            <Text style={[type.label, { color: c.erreur }]}>{refusee ? t('Refusée par Fabrice') : t('Acompte non réglé')}</Text>
+            <Text style={[type.label, { color: c.erreur }]}>{refusee ? t('Refusée par Fabrice') : annulee ? t('Annulée') : t('Acompte non réglé')}</Text>
           </View>
         ) : (
           <Teinture statut={course.statut} surFonce={fonce} />
         )}
         <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[s.titre, { color: texte }]}>
-          {refusee ? t('Demande refusée') : expiree ? t('Demande expirée') : fonce ? t('Course confirmée') : acompte ? t('Fabrice peut vous conduire') : t('Demande envoyée')}
+          {refusee ? t('Demande refusée') : expiree ? t('Demande expirée') : annulee ? t('Course annulée') : fonce ? t('Course confirmée') : acompte ? t('Fabrice peut vous conduire') : t('Demande envoyée')}
         </Text>
         <Text style={[type.body, { color: texte, fontSize: 18, lineHeight: 25 }]}>
           {refusee
             ? t('Fabrice ne peut pas assurer cette course du {date} à {heure}. Rien ne vous sera facturé.', { date: dateCourte(course.jour), heure: heureAffichee(course.heure) })
+            : annulee
+            ? t('Cette course a été annulée. Le détail est dans « Mes courses ».')
             : expiree
             ? t("L'acompte n'a pas été réglé à temps : la course n'est pas réservée et rien ne vous a été facturé.")
             : fonce
             ? t('Fabrice sera là {date} à {heure}. Vous recevrez un rappel la veille.', { date: dateCourte(course.jour), heure: heureAffichee(course.heure) })
             : acompte
             ? t('Il a accepté votre demande. Réglez l’acompte pour confirmer la réservation.')
-            : t('Fabrice vous répond sous 30 minutes. Vous serez prévenu par notification.')}
+            : t('Fabrice vous répond sous {n} minutes. Vous serez prévenu par notification.', { n: regles.delaiConfirmationMin })}
         </Text>
         {refusee ? (
           <View style={[s.motif, { backgroundColor: c.surface }]}>

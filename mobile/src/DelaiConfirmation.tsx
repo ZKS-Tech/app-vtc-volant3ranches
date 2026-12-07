@@ -5,22 +5,22 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import type { Course } from './store';
-import { partiesParis } from './data';
+import { partiesParis, regles } from './data';
 import { f, space } from './theme';
 import { Bouton, appelerFabrice } from './ui';
 import { useTheme } from './useTheme';
 import { t, L } from './i18n';
 
-// Le délai de confirmation : Fabrice s'engage à répondre sous 30 minutes.
+// Le délai de confirmation : Fabrice s'engage à répondre sous regles.delaiConfirmationMin minutes (30 par défaut).
 // L'anneau se remplit avec le temps écoulé depuis l'envoi ; au-delà, on invite à l'appeler.
 
-const DELAI_MIN = 30;
 const TAILLE = 76, EPAISSEUR = 7, R = (TAILLE - EPAISSEUR) / 2, CIRC = 2 * Math.PI * R;
 const AnimatedCircle = Reanimated.createAnimatedComponent(Circle);
 
 const heure = (d: Date) => { const p = partiesParis(d); return `${p.heures}${L('h', ':')}${String(p.minutes).padStart(2, '0')}`; };
 
 export function DelaiConfirmation({ course }: { course: Course }) {
+  const DELAI_MIN = regles.delaiConfirmationMin;
   const { c, type } = useTheme();
   const envoi = course.envoyeeLe ?? course.date;
   const [maintenant, setMaintenant] = useState(() => new Date());
@@ -75,7 +75,7 @@ export function DelaiConfirmation({ course }: { course: Course }) {
           </Svg>
           <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
             {depasse ? (
-              <Text style={[s.chiffre, { color: c.alerte, fontSize: 22 }]}>30+</Text>
+              <Text style={[s.chiffre, { color: c.alerte, fontSize: 22 }]}>{DELAI_MIN}+</Text>
             ) : (
               <>
                 <Text style={[s.chiffre, { color: c.fort }]}>{reste}</Text>
