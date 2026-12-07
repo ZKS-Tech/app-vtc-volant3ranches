@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <title>Volant3ranches · pub de l'appli</title>
 <meta name="viewport" content="width=1080">
-<script type="importmap">{"imports":{"three":"../web/vendor/three.module.min.js"}}</script>
 <style>
 @font-face { font-family: 'Archivo Narrow'; src: url('../web/fonts/archivo-narrow-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
 @font-face { font-family: 'Archivo Narrow'; src: url('../web/fonts/archivo-narrow-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
@@ -40,8 +39,13 @@ canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; }
 /* Tesla */
 .tesla-texte { position: absolute; left: 80px; top: 270px; }
 .tesla-texte .titre { font-size: 112px; }
-.tesla-texte .sous { margin-top: 26px; }
-.mention { position: absolute; left: 80px; bottom: 420px; font: 500 22px var(--texte); color: rgba(195,207,242,.6); }
+.photo { position: absolute; width: 840px; height: 520px; border-radius: 34px; overflow: hidden; box-shadow: 0 70px 110px -40px rgba(0,0,0,.85), 0 0 0 2px rgba(255,255,255,.08); }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(6,10,30,.88)); }
+.photo figcaption { position: absolute; left: 40px; bottom: 34px; z-index: 1; font: 700 54px/1 var(--titrage); }
+.photo figcaption span { display: block; margin-top: 10px; font: 500 30px/1.2 var(--texte); color: var(--sur-cuve); }
+.p-tesla { left: 70px; top: 500px; }
+.p-van { left: 170px; top: 1000px; }
 
 /* Téléphone */
 .legende { position: absolute; left: 80px; right: 80px; top: 230px; height: 300px; }
@@ -75,14 +79,16 @@ canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; }
 .fin-accroche { position: absolute; left: 110px; right: 110px; top: 830px; text-align: center; font: 600 52px/1.22 var(--texte); color: var(--indigo); }
 .fin-cta { position: absolute; left: 50%; top: 1060px; translate: -50% 0; display: flex; align-items: center; gap: 22px; padding: 34px 56px; border-radius: 999px; background: var(--cuve); color: var(--blanc); font: 700 50px/1 var(--texte); white-space: nowrap; box-shadow: 0 30px 60px -25px rgba(16,27,69,.7); }
 .fin-cta svg { width: 54px; height: 54px; }
-.fin-infos { position: absolute; left: 0; right: 0; top: 1250px; text-align: center; font: 700 72px/1 var(--titrage); letter-spacing: .01em; }
+.fin-cta.badge { padding: 0; background: none; box-shadow: none; display: grid; justify-items: center; gap: 22px; }
+.fin-cta.badge img { width: 520px; height: auto; display: block; filter: drop-shadow(0 26px 40px rgba(16,27,69,.35)); }
+.fin-cta.badge small { font: 600 32px/1 var(--texte); color: #3d4a73; }
+.fin-infos { position: absolute; left: 0; right: 0; top: var(--infos, 1250px); text-align: center; font: 700 72px/1 var(--titrage); letter-spacing: .01em; }
 .fin-infos small { display: block; margin-top: 22px; font: 600 34px/1.3 var(--texte); color: #3d4a73; letter-spacing: 0; }
 .fin-mention { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font: 500 20px var(--texte); color: rgba(16,27,69,.5); }
 </style>
 </head>
 <body>
 <canvas id="bain"></canvas>
-<canvas id="gl"></canvas>
 
 <!-- 1. Accroche -->
 <div class="calque" id="s-accroche">
@@ -98,14 +104,14 @@ canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; }
   <div class="fab-sous" data-mots>Votre chauffeur privé dans le Tarn, 24h/24.</div>
 </div>
 
-<!-- 3. La Tesla -->
+<!-- 3. Les véhicules (vraies photos) -->
 <div class="calque" id="s-tesla">
   <div class="tesla-texte">
     <div class="titre" data-mots>En Tesla Model&nbsp;3,</div>
     <div class="titre" data-mots>ou en Van 9&nbsp;places.</div>
-    <div class="sous" data-mots>100 % électrique, silencieuse, impeccable.</div>
   </div>
-  <div class="mention">Modèle 3D « Tesla 2018 Model 3 » par Ameer Studio, CC-BY 4.0</div>
+  <figure class="photo p-tesla"><img src="../web/img/tesla-route.webp" alt=""><figcaption>Tesla Model 3 Performance<span>3 passagers · 100 % électrique</span></figcaption></figure>
+  <figure class="photo p-van"><img src="../web/img/van-avant.webp" alt=""><figcaption>Van 9 places<span>Jusqu'à 8 passagers et 8 bagages</span></figcaption></figure>
 </div>
 
 <!-- 4. L'appli -->

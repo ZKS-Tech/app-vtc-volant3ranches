@@ -2,9 +2,6 @@
 // window.seek(t) dessine l'image exacte de l'instant t (en secondes) : le script rendu.mjs
 // appelle seek pour chaque image puis la capture. Ouverte telle quelle, la page se joue en boucle.
 
-import * as THREE from 'three';
-import { GLTFLoader } from '../web/vendor/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from '../web/vendor/libs/meshopt_decoder.module.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -18,9 +15,14 @@ export const DUREE = 29;
 const params = new URLSearchParams(location.search);
 const FIN = params.get('fin') || 'nouvelle';
 
-// Appel à l'action de la dernière image. « nouvelle » tant que l'appli n'est pas en ligne.
+// Appel à l'action de la dernière image : « play » (badge officiel Google Play) une fois l'appli
+// publiée, « nouvelle » avant.
 const icone = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>';
-$('#cta').innerHTML = FIN === 'play' ? `${icone}Disponible sur Google Play` : `${icone}Nouvelle appli · Android`;
+if (FIN === 'play') {
+  $('#cta').classList.add('badge');
+  $('#cta').innerHTML = '<img src="badges/google-play-fr.svg" alt="Disponible sur Google Play"><small>Bientôt sur iPhone</small>';
+  document.body.style.setProperty('--infos', '1400px');
+} else $('#cta').innerHTML = `${icone}Nouvelle appli · Android`;
 
 // Découpe des textes en mots qui montent derrière un masque.
 for (const el of $$('[data-mots]')) {
@@ -92,96 +94,6 @@ const bain = (() => {
 })();
 
 /* ------------------------------------------------------------------ */
-/* La Tesla 3D                                                         */
-/* ------------------------------------------------------------------ */
-const rendu = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, alpha: true, preserveDrawingBuffer: true });
-rendu.setPixelRatio(1);
-rendu.setSize(1080, 1920, false);
-rendu.toneMapping = THREE.ACESFilmicToneMapping;
-rendu.setClearColor(0, 0);
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(26, 1080 / 1920, 0.1, 100);
-{
-  const studio = new THREE.Scene();
-  studio.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'varying vec3 v; void main(){ vec3 haut = vec3(0.16,0.24,0.55), horizon = vec3(0.7,0.78,1.0), sol = vec3(0.03,0.05,0.14); vec3 c = v.y > 0.0 ? mix(horizon, haut, pow(v.y, 0.35)) : mix(horizon * 0.4, sol, pow(-v.y, 0.35)); gl_FragColor = vec4(c, 1.0); }',
-  })));
-  const rampe = (x, y, z, w, h, f) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(f), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0.6, 0); studio.add(m); };
-  rampe(0, 9, 0, 14, 1.3, 4); rampe(-3, 4, 9, 10, 1.1, 3); rampe(4, 3.5, -9, 12, 1, 3.5);
-  scene.environment = new THREE.PMREMGenerator(rendu).fromScene(studio, 0.03).texture;
-  scene.environmentIntensity = 0.75;
-}
-const cle = new THREE.DirectionalLight(0xffffff, 0.5); cle.position.set(4, 7, 5);
-const contre = new THREE.DirectionalLight(0x8fb0ff, 4.5); contre.position.set(-5, 3.5, -6);
-const contre2 = new THREE.DirectionalLight(0xc9d6ff, 2.6); contre2.position.set(6, 2.5, -5);
-scene.add(cle, contre, contre2);
-const voiture = new THREE.Group();
-scene.add(voiture);
-const ombre = (() => {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
-  const x = c.getContext('2d'), g = x.createRadialGradient(128, 64, 4, 128, 64, 126);
-  g.addColorStop(0, 'rgba(4,7,22,.9)'); g.addColorStop(0.55, 'rgba(4,7,22,.45)'); g.addColorStop(1, 'rgba(4,7,22,0)');
-  x.save(); x.scale(1, 0.5); x.translate(0, 64); x.fillStyle = g; x.fillRect(0, -64, 256, 256); x.restore();
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 3.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  m.position.y = 0.004; scene.add(m); return m;
-})();
-const ondes = new THREE.Mesh(new THREE.PlaneGeometry(24, 24).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, f: { value: 0.45 } },
-  vertexShader: 'varying vec2 p; void main(){ p = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: 'uniform float t; uniform float f; varying vec2 p; void main(){ float d = length(p / vec2(2.5, 1.25)); float o = sin(d * 11.0 - t * 1.4); float a = smoothstep(0.82, 1.0, o) * smoothstep(0.95, 1.25, d) * smoothstep(3.6, 1.3, d); gl_FragColor = vec4(0.62, 0.71, 0.93, a * f); }',
-}));
-ondes.renderOrder = -3; scene.add(ondes);
-const halo = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(210,225,255,.45)'); g.addColorStop(1, 'rgba(160,190,255,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
-})();
-for (const cote of [1, -1]) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.85 }));
-  s.position.set(1.98, 0.69, 0.74 * cote); s.scale.setScalar(1.15); voiture.add(s);
-}
-const voitureChargee = new Promise((ok) => {
-  const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder);
-  l.load('../web/models/tesla-model-3.glb', (gltf) => {
-    const m = gltf.scene;
-    let b = new THREE.Box3().setFromObject(m); const t = b.getSize(new THREE.Vector3());
-    m.scale.multiplyScalar(4.69 / Math.max(t.x, t.z));
-    if (t.z > t.x) m.rotation.y = -Math.PI / 2;
-    b = new THREE.Box3().setFromObject(m); const c = b.getCenter(new THREE.Vector3());
-    m.position.set(-c.x, -b.min.y, -c.z);
-    const laque = new THREE.MeshPhysicalMaterial({ color: 0x030407, metalness: 0.25, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.03 });
-    m.traverse((o) => {
-      if (!o.isMesh) return;
-      const n = o.material.name;
-      if (/^primary/.test(n)) o.material = laque;
-      else if (/^glass/.test(n)) { o.material.color.set(0x0a0d14); o.material.opacity = 0.85; o.material.roughness = 0.04; o.material.metalness = 0; }
-      else if (/^platnomor/.test(n)) o.material.color.set(0x6f7480);
-      else if (/^wheels/.test(n)) o.material.color.set(0xb9bec9);
-      else if (/^(Putih|Seat_Leather_white)/.test(n)) o.material.color.set(0x24262c);
-      else if (/front_light|light_night|foglight/.test(n)) { o.material.emissive = new THREE.Color(0xdfe9ff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 3; }
-      else if (/rear_light|breaklight/.test(n)) { o.material.emissive = new THREE.Color(0xff1a10); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 2.2; }
-    });
-    voiture.add(m); ok();
-  }, undefined, () => ok());
-});
-function dessinerTesla(t, o) {
-  if (o < 0.002) { rendu.clear(); return; }
-  const x = k(t, 6.7, 10.6);
-  const az = THREE.MathUtils.degToRad(mix(-78, -28, doux(x))), el = THREE.MathUtils.degToRad(mix(5, 11, x));
-  const d = mix(19, 16.8, sortie(x));
-  camera.position.set(Math.cos(az) * Math.cos(el) * d, 0.6 + Math.sin(el) * d, Math.sin(az) * Math.cos(el) * d);
-  camera.lookAt(0, 0.62, 0);
-  camera.setViewOffset(1080, 1920, 0, -230, 1080, 1920);
-  voiture.position.x = (1 - sortie(k(t, 6.6, 7.9))) * -6;
-  ondes.material.uniforms.t.value = t;
-  rendu.domElement.style.opacity = o.toFixed(3);
-  rendu.render(scene, camera);
-}
-
-/* ------------------------------------------------------------------ */
 /* La chronologie                                                      */
 /* ------------------------------------------------------------------ */
 const S = { accroche: $('#s-accroche'), fabrice: $('#s-fabrice'), tesla: $('#s-tesla'), appli: $('#s-appli'), faits: $('#s-faits'), fin: $('#s-fin') };
@@ -222,10 +134,17 @@ window.seek = (t) => {
   // 3. La Tesla
   const oT = k(t, 6.75, 7.2) * (1 - k(t, 10.35, 10.8));
   vis(S.tesla, oT);
-  dessinerTesla(t, oT);
   if (oT > 0) {
-    const [a, b, c] = $$('.tesla-texte > *');
-    mots(a, t, 7.25, 10.15); mots(b, t, 7.85, 10.2); mots(c, t, 8.5, 10.25, 0.04);
+    const [a, b] = $$('.tesla-texte > *');
+    mots(a, t, 7.1, 10.15); mots(b, t, 8.4, 10.2);
+    // La Tesla arrive par la gauche, le Van glisse par-dessus depuis la droite.
+    const pt = $('.p-tesla'), pv = $('.p-van');
+    const et = sortie(k(t, 6.85, 7.9)), ev = sortie(k(t, 8.25, 9.3)), s = doux(k(t, 10.0, 10.7));
+    pt.style.transform = `translateX(${((1 - et) * -1100).toFixed(1)}px) rotate(${mix(-6, -2.5, et).toFixed(2)}deg) scale(${mix(1, 0.97, ev).toFixed(4)})`;
+    pt.style.filter = `brightness(${mix(1, 0.85, ev).toFixed(3)})`;
+    pt.querySelector('img').style.transform = `scale(${mix(1.15, 1.03, k(t, 6.85, 10.6)).toFixed(4)})`;
+    pv.style.transform = `translateX(${((1 - ev) * 1100).toFixed(1)}px) translateY(${(s * 60).toFixed(1)}px) rotate(${mix(6, 2, ev).toFixed(2)}deg)`;
+    pv.querySelector('img').style.transform = `scale(${mix(1.15, 1.03, k(t, 8.25, 10.6)).toFixed(4)})`;
   }
 
   // 4. L'appli
@@ -299,7 +218,6 @@ window.seek = (t) => {
 window.pret = Promise.all([
   document.fonts.ready,
   ...$$('img').map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = i.onerror = r; }))),
-  voitureChargee,
 ]).then(() => { window.seek(0); return true; });
 
 // Lecture en boucle quand la page est ouverte dans un navigateur (pas pendant le rendu).

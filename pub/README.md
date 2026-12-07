@@ -6,15 +6,15 @@ moment de publier (elles y sont utilisables librement).
 
 | Fichier | Quand l'utiliser |
 |---|---|
-| `export/pub-volant3ranches-nouvelle.mp4` | Dès maintenant : la fin dit « Nouvelle appli · Android » |
-| `export/pub-volant3ranches-play.mp4` | Seulement une fois l'appli publiée : la fin dit « Disponible sur Google Play » |
+| `export/pub-volant3ranches-play.mp4` | **La version principale**, dès que l'appli est publiée : badge officiel « Disponible sur Google Play » et « Bientôt sur iPhone » |
+| `export/pub-volant3ranches-nouvelle.mp4` | Avant la publication, pour annoncer l'appli : la fin dit « Nouvelle appli · Android » |
 | `export/story-prix.png`, `export/story-fin.png` | Images fixes pour une story ou un statut WhatsApp |
 
 ## Le déroulé
 
 1. **0–4 s, l'accroche** : « 23h40. Toulouse-Blagnac, hall des arrivées. Qui vous attend ? »
 2. **4–7 s, la réponse** : « Fabrice. » avec sa photo, « Votre chauffeur privé dans le Tarn, 24h/24. »
-3. **7–10 s, la voiture** : la Tesla Model 3 noire en 3D, phares allumés, « ou en Van 9 places ».
+3. **7–10 s, les véhicules** : les vraies photos de la Tesla Model 3 puis du Van 9 places.
 4. **10–22 s, l'appli** : un téléphone montre quatre vrais écrans de l'appli, avec un toucher simulé :
    trajet en raccourci, prix avant de réserver, confirmation par Fabrice (l'encre qui monte),
    panneau à votre nom.
@@ -25,7 +25,9 @@ moment de publier (elles y sont utilisables librement).
 
 Tous les chiffres viennent de l'appli et des CGV (tarifs, 30 min d'attente, confirmation par
 Fabrice). Les écrans sont les captures de l'appli avec la cliente d'exemple « Claire Dupont ».
-Le modèle 3D de la Tesla est crédité à l'écran (CC-BY 4.0, obligatoire).
+Le badge Google Play est le badge officiel en français (`badges/google-play-fr.svg`, repris de
+Wikimedia Commons) : ne pas le déformer ni le recolorer. Quand l'appli arrivera sur l'App Store,
+remplacer « Bientôt sur iPhone » par le badge officiel d'Apple.
 
 ## Texte à publier avec la vidéo
 
@@ -51,10 +53,10 @@ python3 -m http.server 4190
 ```
 
 Ouvrir http://localhost:4190/pub/pub.html joue la pub en boucle dans le navigateur. Pour l'exporter
-(Node, Playwright et ffmpeg ; une vingtaine de minutes) :
+(Node, Playwright et ffmpeg ; une dizaine de minutes) :
 
 ```bash
-node pub/rendu.mjs pub/export/pub.mp4 0 29 fin=nouvelle
+node pub/rendu.mjs pub/export/pub.mp4 0 29 fin=play
 ```
 
 Images fixes à un instant donné (en secondes) :
