@@ -265,7 +265,12 @@ export async function enregistrerFiche(f: Partial<Fiche> & { nom: string }): Pro
 
 export async function majTable(table: 'offres' | 'parametres', id: string | number, valeurs: Record<string, unknown>) {
   if (!supabase) throw new Error('Serveur non configuré');
-  verifier(await supabase.from(table).update(valeurs).eq('id', id).select('id').single());
+  if (table === 'offres') { verifier(await supabase.from(table).update(valeurs).eq('id', id).select('id').single()); return; }
+  // parametres : seules certaines colonnes sont lisibles (migration 22), on ne peut donc pas demander
+  // la ligne en retour. On enregistre, puis on relit les valeurs pour vérifier qu'elles sont bien prises.
+  verifier(await supabase.from(table).update(valeurs).eq('id', id));
+  const relu = verifier(await supabase.from(table).select(Object.keys(valeurs).join(', ')).eq('id', id).single()) as unknown as Record<string, unknown>;
+  if (Object.entries(valeurs).some(([k, v]) => String(relu[k]) !== String(v))) throw new Error('Modification refusée par le serveur');
 }
 
 export async function ajouterFerie(jour: string) {
