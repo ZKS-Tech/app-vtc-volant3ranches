@@ -50,7 +50,13 @@ export default function Compte() {
   };
 
   if (serveur.etat !== 'connecte') {
-    return <View style={{ padding: space.l }}><Note ton="alerte">{t('Connexion au serveur impossible pour le moment. Vérifiez votre connexion internet et réessayez.')}</Note></View>;
+    if (serveur.etat === 'connexion') return <View style={{ padding: space.l }}><Text style={type.small}>{t('Connexion…')}</Text></View>;
+    return (
+      <View style={{ padding: space.l, gap: space.m }}>
+        <Note ton="alerte">{t('Connexion au serveur impossible pour le moment. Vérifiez votre connexion internet et réessayez.')}</Note>
+        {serveur.message ? <Text style={type.small} selectable>{t('Détail : {message}', { message: serveur.message })}</Text> : null}
+      </View>
+    );
   }
   if (fait) {
     return (

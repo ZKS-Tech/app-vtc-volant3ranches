@@ -247,6 +247,8 @@ export const EN: Record<string, string> = {
   "reste {montant} à régler": "{montant} left to pay",
   "Frais d’annulation : {montant}.": "Cancellation fee: {montant}.",
   "Annulée sans frais.": "Cancelled free of charge.",
+  "Connexion…": "Connecting…",
+  "Détail : {message}": "Details: {message}",
   "L’acompte en est déduit ; ce qui dépasse les frais vous est remboursé.": "The deposit is deducted from it; any amount above the fee is refunded to you.",
   "L’acompte vous est remboursé sur votre carte (quelques jours selon votre banque).": "The deposit is refunded to your card (a few days depending on your bank).",
   "Annulation impossible : {raison}": "Cancellation failed: {raison}",
