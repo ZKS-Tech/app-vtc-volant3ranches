@@ -10,7 +10,7 @@ const k = (t, a, b) => borne((t - a) / (b - a));
 const sortie = (x) => 1 - Math.pow(1 - x, 4);
 const doux = (x) => x * x * (3 - 2 * x);
 const mix = (a, b, x) => a + (b - a) * x;
-export const DUREE = 29;
+export const DUREE = 31.7;
 
 const params = new URLSearchParams(location.search);
 const FIN = params.get('fin') || 'nouvelle';
@@ -108,9 +108,9 @@ const bain = (() => {
 /* ------------------------------------------------------------------ */
 const S = { accroche: $('#s-accroche'), fabrice: $('#s-fabrice'), tesla: $('#s-tesla'), appli: $('#s-appli'), faits: $('#s-faits'), fin: $('#s-fin') };
 const ecrans = $$('#ecran img'), legendes = $$('.legende > [data-e]'), tel = $('#tel'), tap = $('#tap');
-const ETAPES = [10.9, 13.6, 16.3, 19.0, 21.7]; // début de chaque écran, puis fin de la section
+const ETAPES = [10.9, 13.6, 16.3, 19.0, 21.7, 24.4]; // début de chaque écran, puis fin de la section
 // Touchers sur l'écran (coordonnées dans la capture 728 × 1456).
-const TAPS = [[12.7, 364, 748], [15.4, 364, 1300]];
+const TAPS = [[12.7, 364, 748], [15.4, 364, 1335], [18.1, 364, 1335]];
 const ECHELLE = 484 / 728;
 const faits = $$('.faits li');
 
@@ -118,7 +118,7 @@ const faits = $$('.faits li');
 window.seek = (tReel, tBain) => {
   const t = tReel / ETIREMENT;
   // Le bain : cuve sombre tout du long, l'encre se retire pour la fin (eau claire).
-  const retrait = doux(k(t, 24.2, 25.6));
+  const retrait = doux(k(t, 26.9, 28.3));
   bain(tBain ?? t, mix(1, -0.15, retrait), mix(0.6, 1, k(t, 10, 12)) * (1 - 0.4 * k(t, 6.6, 7.2)) + 0.4 * k(t, 10, 11));
 
   // 1. Accroche
@@ -160,21 +160,21 @@ window.seek = (tReel, tBain) => {
   }
 
   // 4. L'appli
-  const oP = k(t, 10.4, 10.7) * (1 - k(t, 21.6, 21.95));
+  const oP = k(t, 10.4, 10.7) * (1 - k(t, 24.3, 24.65));
   vis(S.appli, oP);
   if (oP > 0) {
-    const arrivee = sortie(k(t, 10.35, 11.5)), depart = doux(k(t, 21.3, 21.95));
-    const ry = mix(-26, 14, doux(k(t, 10.4, 21.7))) + Math.sin(t * 0.9) * 2;
+    const arrivee = sortie(k(t, 10.35, 11.5)), depart = doux(k(t, 24, 24.65));
+    const ry = mix(-26, 14, doux(k(t, 10.4, 24.4))) + Math.sin(t * 0.9) * 2;
     tel.style.transform = `translateY(${((1 - arrivee) * 900 + depart * -120).toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateX(${(mix(18, 5, arrivee)).toFixed(2)}deg) rotateZ(${((1 - arrivee) * -10).toFixed(2)}deg) scale(${(1 - depart * 0.1).toFixed(3)})`;
     let i = 0;
-    while (i < 3 && t >= ETAPES[i + 1]) i++;
+    while (i < ecrans.length - 1 && t >= ETAPES[i + 1]) i++;
     ecrans.forEach((img, j) => {
       if (j < i) { img.style.visibility = 'visible'; img.style.clipPath = 'none'; img.style.transform = 'none'; return; }
       if (j > i) { img.style.visibility = 'hidden'; return; }
       img.style.visibility = 'visible';
       const e = j === 0 ? 1 : sortie(k(t, ETAPES[j], ETAPES[j] + 0.75));
-      if (j === 2) { img.style.clipPath = `inset(${((1 - e) * 100).toFixed(2)}% 0 0 0)`; img.style.transform = 'none'; } // l'encre monte
-      else if (j === 3) { img.style.clipPath = `circle(${(e * 120).toFixed(2)}% at 50% 42%)`; img.style.transform = 'none'; }
+      if (j === 3) { img.style.clipPath = `inset(${((1 - e) * 100).toFixed(2)}% 0 0 0)`; img.style.transform = 'none'; } // l'encre monte
+      else if (j === 4) { img.style.clipPath = `circle(${(e * 120).toFixed(2)}% at 50% 42%)`; img.style.transform = 'none'; }
       else { img.style.clipPath = 'none'; img.style.transform = `translateY(${((1 - e) * 100).toFixed(2)}%)`; }
     });
     legendes.forEach((l, j) => {
@@ -194,12 +194,12 @@ window.seek = (tReel, tBain) => {
   }
 
   // 5. Les engagements
-  const oE = k(t, 21.7, 21.9) * (1 - k(t, 24.15, 24.5));
+  const oE = k(t, 24.4, 24.6) * (1 - k(t, 26.85, 27.2));
   vis(S.faits, oE);
   if (oE > 0) {
-    mots($('.faits-titre'), t, 21.75, 24.0);
+    mots($('.faits-titre'), t, 24.45, 26.7);
     faits.forEach((li, i) => {
-      const e = sortie(k(t, 22.0 + i * 0.28, 22.7 + i * 0.28)), s = doux(k(t, 23.9 + i * 0.05, 24.35 + i * 0.05));
+      const e = sortie(k(t, 24.7 + i * 0.28, 25.4 + i * 0.28)), s = doux(k(t, 26.6 + i * 0.05, 27.05 + i * 0.05));
       li.style.opacity = (e * (1 - s)).toFixed(3);
       li.style.transform = `translateX(${((1 - e) * 80 - s * 60).toFixed(1)}px)`;
       li.style.clipPath = `inset(0 ${((1 - e) * 100).toFixed(1)}% 0 0)`;
@@ -207,22 +207,22 @@ window.seek = (tReel, tBain) => {
   }
 
   // 6. Fin : eau claire, la marque et l'appel à l'action
-  const oZ = k(t, 24.6, 24.9);
+  const oZ = k(t, 27.3, 27.6);
   vis(S.fin, oZ);
   if (oZ > 0) {
-    const l = sortie(k(t, 24.7, 25.6));
+    const l = sortie(k(t, 27.4, 28.3));
     $('.fin-logo').style.transform = `translateY(${((1 - l) * 60).toFixed(1)}px) rotate(${((1 - l) * -40).toFixed(2)}deg) scale(${mix(0.6, 1, l).toFixed(3)})`;
     $('.fin-logo').style.opacity = l.toFixed(3);
-    mots($('.fin-nom'), t, 24.95);
-    mots($('.fin-accroche'), t, 25.45, Infinity, 0.04);
-    const c = sortie(k(t, 26.0, 26.8));
-    const pouls = 1 + 0.035 * Math.max(0, Math.sin((t - 27.2) * 3.2)) * k(t, 27.2, 27.4);
+    mots($('.fin-nom'), t, 27.65);
+    mots($('.fin-accroche'), t, 28.15, Infinity, 0.04);
+    const c = sortie(k(t, 28.7, 29.5));
+    const pouls = 1 + 0.035 * Math.max(0, Math.sin((t - 29.9) * 3.2)) * k(t, 29.9, 30.1);
     $('#cta').style.transform = `translateY(${((1 - c) * 50).toFixed(1)}px) scale(${(mix(0.9, 1, c) * pouls).toFixed(4)})`;
     $('#cta').style.opacity = c.toFixed(3);
-    const i = sortie(k(t, 26.4, 27.2));
+    const i = sortie(k(t, 29.1, 29.9));
     $('.fin-infos').style.opacity = i.toFixed(3);
     $('.fin-infos').style.transform = `translateY(${((1 - i) * 40).toFixed(1)}px)`;
-    $('.fin-mention').style.opacity = k(t, 26.8, 27.4).toFixed(3);
+    $('.fin-mention').style.opacity = k(t, 29.5, 30.1).toFixed(3);
   }
 };
 

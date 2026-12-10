@@ -31,22 +31,24 @@ remplacer « Bientôt sur iPhone » par le badge officiel d'Apple.
 
 ## Vidéo de présentation Google Play (horizontale, avec musique)
 
-`export/presentation-google-play-*.mp4` : 1920 × 1080, environ 37,5 s, même déroulé sans badge (le
-bouton « Installer » est à côté de la vidéo sur la fiche). Les scènes sont calées sur
-« Fading Voices » (audiohub, 115 BPM) par `carte-musique.json` : l'accroche sur l'intro calme, Fabrice
-quand le rythme entre, chaque écran de l'appli sur une mesure, la signature sur la montée du morceau.
+`export/presentation-google-play.mp4` : 1920 × 1080, 38 s, avec la musique « Just Dance » de Patrick
+Patrikios (bibliothèque audio YouTube, sans attribution obligatoire). Même déroulé que la vidéo
+verticale, avec en plus l'écran du choix de l'heure, et sans badge : le bouton « Installer » est à
+côté de la vidéo sur la fiche.
 
-⚠️ Le fichier fourni est une **version de test avec filigrane audio** (« zum Ausprobieren im Schnitt.
-Zum Veröffentlichen brauchst du eine Lizenz ») : la vidéo `BROUILLON` ne doit pas être publiée.
-Une fois la licence achetée, déposer le MP3 sans filigrane et refaire seulement le mixage :
-les temps restent les mêmes.
+Le calage (`carte-musique.json`) : la musique part de 44,04 s dans le morceau (120 BPM). L'accroche
+se pose sur la fin de l'intro, Fabrice apparaît quand la batterie démarre, chaque écran de l'appli
+change sur un temps fort, « Fabrice confirme lui-même » tombe sur la montée du morceau, puis la
+musique s'éteint en fondu sur la signature.
+
+Le MP3 n'est pas dans le dépôt (il se retélécharge depuis YouTube Studio). Pour refaire le mixage :
 
 ```bash
-ffmpeg -ss 4.306 -t 37.565 -i musique-licence.mp3 -i pub/export/presentation-google-play-sans-son-calee.mp4 -map 1:v -map 0:a -c:v copy -af "afade=t=in:st=0:d=0.3,afade=t=out:st=34.965:d=2.6,loudnorm=I=-16:TP=-1.5:LRA=11" -c:a aac -b:a 192k -shortest pub/export/presentation-google-play.mp4
+ffmpeg -ss 44.036 -t 38 -i Patrick_Patrikios_-_Just_Dance.mp3 -i pub/export/presentation-google-play-sans-son-calee.mp4 -map 1:v -map 0:a -c:v copy -af "afade=t=in:st=0:d=0.4,afade=t=out:st=35.2:d=2.8,loudnorm=I=-16:TP=-1.5:LRA=11" -c:a aac -b:a 192k -shortest pub/export/presentation-google-play.mp4
 ```
 
 Pour la fiche : mettre la vidéo sur YouTube (publique ou non répertoriée, sans publicité, sans
-restriction d'âge) et coller son lien dans la console Google Play.
+restriction d'âge) et coller son lien dans la console Google Play, rubrique « Fiche principale ».
 
 ## Texte à publier avec la vidéo
 

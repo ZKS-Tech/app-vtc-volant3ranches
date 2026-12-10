@@ -41,7 +41,7 @@ if (images) {
     console.log('image', t);
   }
 } else {
-  const [sortie, debut = '0', fin = String(carte ? carte.duree : 29 * +etirement)] = reste;
+  const [sortie, debut = '0', fin = String(carte ? carte.duree : 31.7 * +etirement)] = reste;
   const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', sortie], { stdio: ['pipe', 'inherit', 'inherit'] });
   const n0 = Math.round(+debut * FPS), n1 = Math.round(+fin * FPS);
