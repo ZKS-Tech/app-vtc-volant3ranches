@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Miniature YouTube</title>
+<style>
+@font-face { font-family: 'Archivo Narrow'; src: url('../../web/fonts/archivo-narrow-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Hanken Grotesk'; src: url('../../web/fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+* { margin: 0; box-sizing: border-box; }
+body { width: 1280px; height: 720px; overflow: hidden; position: relative; background: #101B45 url('fond.jpg') center / cover; color: #fff; font-family: 'Hanken Grotesk', sans-serif; }
+.marque { position: absolute; left: 80px; top: 70px; display: flex; align-items: center; gap: 18px; font: 700 40px/1 'Archivo Narrow', sans-serif; }
+.marque img { width: 64px; height: 64px; }
+h1 { position: absolute; left: 76px; top: 200px; font: 700 128px/.92 "Archivo Narrow", sans-serif; letter-spacing: -.01em; width: 760px; }
+h1 em { font-style: normal; color: #C9D45C; }
+p { position: absolute; left: 82px; top: 480px; font: 600 38px/1.25 'Hanken Grotesk', sans-serif; color: #C3CFF2; max-width: 22ch; }
+.tel { position: absolute; right: 120px; top: 70px; width: 300px; height: 580px; border-radius: 46px; padding: 11px; transform: rotate(6deg);
+  background: linear-gradient(150deg, #2c3142, #05060b 38%, #14171f 80%, #2a2f3e);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.14), 0 50px 80px -30px rgba(0,0,0,.85); }
+.tel img { width: 278px; height: 558px; border-radius: 36px; display: block; object-fit: cover; }
+.ilot { position: absolute; left: 50%; top: 22px; width: 80px; height: 22px; translate: -50% 0; border-radius: 99px; background: #05060b; }
+</style></head>
+<body>
+  <div class="marque"><img src="../../web/img/logo-blanc.png" alt="">Volant3ranches</div>
+  <h1>Votre <em>chauffeur</em> en un geste.</h1>
+  <p>Réservez Fabrice depuis l'appli, 24h/24.</p>
+  <div class="tel"><img src="../ecrans/accueil.png" alt=""><span class="ilot"></span></div>
+</body></html>
