@@ -105,9 +105,10 @@ https://volant3ranches-vtc.volant3ranches-99d.workers.dev/politique-de-confident
 **Annonces** : Non, l'application ne contient pas de publicité.
 
 **Classification du contenu** : catégorie « Toutes les autres applications », puis répondre Non à
-tout (pas de violence, pas de contenu sexuel, pas de jeux d'argent…). Les utilisateurs peuvent
-échanger des messages, mais **uniquement avec le chauffeur** (pas entre utilisateurs) → répondre
-Non à « les utilisateurs peuvent interagir entre eux ».
+tout (pas de violence, pas de contenu sexuel, pas de jeux d'argent…), **sauf** « User Content
+Sharing » : le client échange des messages texte avec le chauffeur → répondre **Oui** pour les
+échanges de texte (mention « Interactions entre utilisateurs », sans conséquence), Non pour la voix,
+les images et le partage de position.
 
 **Public cible** : **18 ans et plus** uniquement. Pas destinée aux enfants.
 
