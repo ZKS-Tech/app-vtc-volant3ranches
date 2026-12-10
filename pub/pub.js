@@ -114,11 +114,12 @@ const TAPS = [[12.7, 364, 748], [15.4, 364, 1300]];
 const ECHELLE = 484 / 728;
 const faits = $$('.faits li');
 
-window.seek = (tReel) => {
+// tBain : temps réel, pour que le bain continue de bouger quand une scène est ralentie ou figée.
+window.seek = (tReel, tBain) => {
   const t = tReel / ETIREMENT;
   // Le bain : cuve sombre tout du long, l'encre se retire pour la fin (eau claire).
   const retrait = doux(k(t, 24.2, 25.6));
-  bain(t, mix(1, -0.15, retrait), mix(0.6, 1, k(t, 10, 12)) * (1 - 0.4 * k(t, 6.6, 7.2)) + 0.4 * k(t, 10, 11));
+  bain(tBain ?? t, mix(1, -0.15, retrait), mix(0.6, 1, k(t, 10, 12)) * (1 - 0.4 * k(t, 6.6, 7.2)) + 0.4 * k(t, 10, 11));
 
   // 1. Accroche
   const oA = 1 - k(t, 4.25, 4.6);
