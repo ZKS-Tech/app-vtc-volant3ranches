@@ -47,6 +47,15 @@
           "icon": "./assets/notification-icon.png",
           "color": "#1E3277"
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false
+          }
+        }
       ]
     ],
     "scheme": "volant3ranches",
