@@ -14,6 +14,12 @@ export const DUREE = 29;
 
 const params = new URLSearchParams(location.search);
 const FIN = params.get('fin') || 'nouvelle';
+// Format : « story » (1080 × 1920, réseaux sociaux) ou « paysage » (1920 × 1080, vidéo de la fiche Google Play).
+const PAYSAGE = params.get('format') === 'paysage';
+if (PAYSAGE) document.documentElement.classList.add('paysage');
+// Durée étirée pour caler les changements de scène sur la musique : 1 = 29 s, 1.1 = 31,9 s…
+const ETIREMENT = +(params.get('etirement') || 1);
+export const DUREE_TOTALE = DUREE * ETIREMENT;
 
 // Appel à l'action de la dernière image : « play » (badge officiel Google Play) une fois l'appli
 // publiée, « nouvelle » avant.
@@ -22,6 +28,9 @@ if (FIN === 'play') {
   $('#cta').classList.add('badge');
   $('#cta').innerHTML = '<img src="badges/google-play-fr.svg" alt="Disponible sur Google Play"><small>Bientôt sur iPhone</small>';
   document.body.style.setProperty('--infos', '1400px');
+} else if (FIN === 'store') {
+  // Sur la fiche Google Play, le bouton « Installer » est déjà à côté de la vidéo : pas de badge.
+  $('#cta').style.display = 'none';
 } else $('#cta').innerHTML = `${icone}Nouvelle appli · Android`;
 
 // Découpe des textes en mots qui montent derrière un masque.
@@ -74,7 +83,8 @@ const hex = (h) => { const n = parseInt(h.slice(1), 16); return [((n >> 16) & 25
 const bainGl = $('#bain').getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
 const bain = (() => {
   const gl = bainGl, c = $('#bain');
-  c.width = 540; c.height = 960;
+  const [W, H] = PAYSAGE ? [960, 540] : [540, 960];
+  c.width = W; c.height = H;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }'));
@@ -84,9 +94,9 @@ const bain = (() => {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  gl.viewport(0, 0, 540, 960);
+  gl.viewport(0, 0, W, H);
   const u = (n) => gl.getUniformLocation(prog, n);
-  gl.uniform2f(u('u_res'), 540, 960);
+  gl.uniform2f(u('u_res'), W, H);
   gl.uniform3fv(u('u_eau'), hex('#EAF0FA')); gl.uniform3fv(u('u_voile'), hex('#C6D5F0'));
   gl.uniform3fv(u('u_indigo'), hex('#1E3277')); gl.uniform3fv(u('u_cuve'), hex('#101B45')); gl.uniform3fv(u('u_bain4'), hex('#5F7FC0'));
   const lt = u('u_t'), ln = u('u_niveau'), ll = u('u_lumiere');
@@ -104,7 +114,8 @@ const TAPS = [[12.7, 364, 748], [15.4, 364, 1300]];
 const ECHELLE = 484 / 728;
 const faits = $$('.faits li');
 
-window.seek = (t) => {
+window.seek = (tReel) => {
+  const t = tReel / ETIREMENT;
   // Le bain : cuve sombre tout du long, l'encre se retire pour la fin (eau claire).
   const retrait = doux(k(t, 24.2, 25.6));
   bain(t, mix(1, -0.15, retrait), mix(0.6, 1, k(t, 10, 12)) * (1 - 0.4 * k(t, 6.6, 7.2)) + 0.4 * k(t, 10, 11));
@@ -224,7 +235,7 @@ window.pret = Promise.all([
 if (!params.has('rendu')) {
   window.pret.then(() => {
     const t0 = performance.now();
-    const boucle = () => { window.seek(((performance.now() - t0) / 1000) % DUREE); requestAnimationFrame(boucle); };
+    const boucle = () => { window.seek(((performance.now() - t0) / 1000) % DUREE_TOTALE); requestAnimationFrame(boucle); };
     requestAnimationFrame(boucle);
   });
 }

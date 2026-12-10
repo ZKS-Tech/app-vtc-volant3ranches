@@ -85,6 +85,36 @@ canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; }
 .fin-infos { position: absolute; left: 0; right: 0; top: var(--infos, 1250px); text-align: center; font: 700 72px/1 var(--titrage); letter-spacing: .01em; }
 .fin-infos small { display: block; margin-top: 22px; font: 600 34px/1.3 var(--texte); color: #3d4a73; letter-spacing: 0; }
 .fin-mention { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font: 500 20px var(--texte); color: rgba(16,27,69,.5); }
+
+/* ---------- Format paysage (1920 × 1080) : vidéo de présentation Google Play ---------- */
+.paysage, .paysage body { width: 1920px; height: 1080px; }
+.paysage canvas { width: 1920px; height: 1080px; }
+.paysage .heure { left: 150px; top: 250px; font-size: 300px; }
+.paysage .lieu { left: 156px; top: 540px; max-width: 18ch; }
+.paysage .question { left: 1080px; top: 330px; font-size: 160px; max-width: 8ch; }
+.paysage .fab-nom { left: 150px; top: 300px; font-size: 170px; }
+.paysage .portrait { left: 1040px; top: 110px; width: 700px; height: 860px; }
+.paysage .fab-sous { left: 156px; top: 560px; width: 720px; font-size: 52px; }
+.paysage .tesla-texte { left: 150px; top: 360px; }
+.paysage .tesla-texte .titre { font-size: 120px; max-width: 12ch; }
+.paysage .photo { width: 760px; height: 450px; }
+.paysage .p-tesla { left: 1000px; top: 70px; }
+.paysage .p-van { left: 1090px; top: 550px; }
+.paysage .legende { left: 150px; right: auto; width: 820px; top: 300px; height: 600px; }
+.paysage .legende .titre { font-size: 120px; max-width: 12ch; }
+.paysage .legende .sous { font-size: 42px; max-width: 24ch; }
+.paysage .telephone-zone { top: 38px; height: 1004px; }
+.paysage .telephone { left: 1190px; }
+.paysage .faits-titre { left: 150px; top: 120px; font-size: 120px; }
+.paysage .faits { left: 150px; right: 150px; top: 330px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 100px; }
+.paysage .faits li { padding: 40px 0 40px 64px; font-size: 84px; }
+.paysage .faits li::before { top: 66px; }
+.paysage .faits li span { font-size: 38px; }
+.paysage .fin-logo { top: 130px; width: 210px; height: 210px; margin-left: -105px; }
+.paysage .fin-nom { top: 380px; font-size: 170px; }
+.paysage .fin-accroche { top: 590px; left: 400px; right: 400px; font-size: 54px; }
+.paysage .fin-infos { top: 790px !important; font-size: 84px; }
+.paysage .fin-mention { bottom: 34px; }
 </style>
 </head>
 <body>
