@@ -134,7 +134,8 @@ partage) :
 | Catégorie Google | Donnée | Obligatoire ? | Finalités à cocher |
 |---|---|---|---|
 | Informations personnelles › Nom | nom du client | Oui | Fonctionnement de l'appli, Gestion du compte |
-| Informations personnelles › Adresse e-mail | email | Oui | Fonctionnement de l'appli, Gestion du compte, Communications du développeur |
+| Informations personnelles › Adresse e-mail | email | Oui | Fonctionnement de l'appli, Gestion du compte |
+| Informations personnelles › ID utilisateur | identifiant du compte (même invité) | Oui | Fonctionnement de l'appli, Gestion du compte, Prévention de la fraude et sécurité |
 | Informations personnelles › Numéro de téléphone | téléphone | Oui | Fonctionnement de l'appli |
 | Informations personnelles › Adresse | adresses de départ et d'arrivée saisies | Oui | Fonctionnement de l'appli |
 | Informations financières › Historique des achats | montant et statut de l'acompte | Facultatif | Fonctionnement de l'appli |
